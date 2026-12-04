@@ -27,6 +27,7 @@ from sujetb.dynamique_rapide import algo_pd_vectorise        # noqa: E402
 from sujetb.exhaustif import (algo_exhaustif,                # noqa: E402
                               algo_exhaustif_quartiers)
 from sujetb.glouton import algo_glouton, algo_glouton_quartiers  # noqa: E402
+from sujetb.mitm import algo_mitm                           # noqa: E402
 from sujetb.modele import (ARRONDI_INF, ARRONDI_PROCHE,      # noqa: E402
                            ARRONDI_SUP, EntreeInvalide, Solution,
                            VERSION_PROJET)
@@ -36,9 +37,9 @@ from sujetb.quartiers import algo_pd_quartiers               # noqa: E402
 
 # Les algorithmes acceptes, et la cle de temps associee quand on enchaine
 # "tous" (le motif de scripts/mesurer.py n'accepte ni tiret ni accent).
-ALGOS = ("glouton", "exhaustif", "pd", "pd-eco", "backtracking")
+ALGOS = ("glouton", "exhaustif", "pd", "pd-eco", "backtracking", "mitm")
 CLES_TEMPS = ("TEMPS_GLOUTON_MS", "TEMPS_EXHAUSTIF_MS", "TEMPS_PD_MS",
-              "TEMPS_PD_ECO_MS", "TEMPS_BACKTRACKING_MS")
+              "TEMPS_PD_ECO_MS", "TEMPS_BACKTRACKING_MS", "TEMPS_MITM_MS")
 ALGOS_ACCEPTES = ALGOS + ("pd-vectorise", "tous")
 
 
@@ -69,7 +70,10 @@ AIDE = """Sujet B - Allocation de budget participatif (version %s, Python)
 Utilisation : budget.py <algorithme> <fichier> [options]
               budget.py <algorithme> -  [options]   (lit l'entree standard)
 
-Algorithmes : glouton, exhaustif, pd, pd-eco, backtracking, tous
+Algorithmes : glouton, exhaustif, pd, pd-eco, backtracking, mitm, tous
+
+  mitm est le COMPLEMENT : rencontre au milieu (Horowitz-Sahni 1974).
+  Exact, hors sujet : il coupe les projets en deux moities.
               pd-vectorise (specifique a Python, hors de "tous")
 
 Options :
@@ -155,6 +159,13 @@ def lancer(algo, inst, sol, o):
             return -1
         algo_backtracking(inst, sol, o.elagage_rapide, o.limite_noeuds)
         return 0 if sol.complet else -1
+    if algo == "mitm":
+        if inst.contrainte_quartiers:
+            sol.complet = False
+            sol.message = ("la contrainte de quartiers n'est pas implementee "
+                           "pour mitm (utilisez pd ou exhaustif)")
+            return -1
+        return algo_mitm(inst, sol, o.memoire_max)
 
     sol.complet = False
     sol.message = "algorithme inconnu : %s" % algo
@@ -296,7 +307,7 @@ def executer_ligne_de_commande(argv):
     # est plus clair, et le comportement est le meme dans les deux langages.
     if o.algo not in ALGOS_ACCEPTES:
         erreur("algorithme inconnu : %s (glouton, exhaustif, pd, pd-eco, "
-               "backtracking ou tous)", o.algo)
+               "backtracking, mitm ou tous)", o.algo)
 
     try:
         inst = es.instance_lire(o.fichier)

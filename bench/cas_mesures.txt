@@ -115,3 +115,40 @@ backtracking data/donnees/ville_moyenne.txt
 #  defavorable. Mesure le gain de la borne par relaxation fractionnaire.
 # ---------------------------------------------------------------------------
 backtracking data/donnees/pire_cas_60.txt --elagage=rapide
+
+# ---------------------------------------------------------------------------
+#  Serie 9 - COMPLEMENT : rencontre au milieu (mitm), algorithme hors sujet.
+#  Les six premiers fichiers sont EXACTEMENT ceux de la serie 3 : la
+#  comparaison avec la recherche exhaustive est donc directe, a instance
+#  identique.
+# ---------------------------------------------------------------------------
+mitm data/donnees/exhaustif_10.txt
+mitm data/donnees/exhaustif_15.txt
+mitm data/donnees/exhaustif_20.txt
+mitm data/donnees/exhaustif_22.txt
+mitm data/donnees/exhaustif_24.txt
+mitm data/donnees/exhaustif_25.txt
+
+# Au-dela de 25 projets la recherche exhaustive devient inutilisable ; mitm
+# continue. On ajoute 30 projets a la serie 3 pour avoir le point de
+# comparaison mesure, et non extrapole.
+exhaustif data/donnees/exhaustif_30.txt
+mitm      data/donnees/exhaustif_26.txt
+mitm      data/donnees/exhaustif_28.txt
+mitm      data/donnees/exhaustif_30.txt
+
+# Les 50 projets de la petite commune : la recherche exhaustive refuse en
+# annoncant 1,59 an de calcul. mitm les traite exactement.
+mitm data/donnees/petite_commune.txt
+
+# 60 projets : refus attendu, il faudrait stocker 2^30 sous-ensembles.
+# C'est la limite de l'algorithme, et elle est en memoire, pas en temps.
+mitm data/donnees/pire_cas_60.txt
+
+# L'instance defavorable ramenee a 50 projets, la ou mitm passe encore.
+# Elle repond a la question : le cout de mitm est previsible a partir de n
+# seul, alors que celui du backtracking depend de l'instance. Cette
+# previsibilite vaut-elle quelque chose ? Les deux lignes ci-dessous le
+# disent, et la reponse est non.
+backtracking data/donnees/pire_cas_50.txt
+mitm         data/donnees/pire_cas_50.txt

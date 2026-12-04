@@ -37,12 +37,23 @@ $G --n=50 --quartiers=6 --enveloppe=1500000 --graine=701 \
 $G --n=18 --quartiers=4 --enveloppe=moitie --graine=702 \
    --sortie=data/donnees/quartiers_18.txt
 
+echo "--- instance personnelle du groupe (exemple deroule de la fiche)"
+# Six projets : assez pour que la coupe en deux moities de l'algorithme
+# complementaire ait un sens, assez peu pour tenir dans un tableau a la main.
+# Sur cette instance le glouton se trompe (93 votes au lieu de 97), ce qui la
+# rend utile comme exemple.
+$G --n=6 --enveloppe=moitie --graine=2026 \
+   --cout-min=10 --cout-max=60 --votes-min=5 --votes-max=40 \
+   --sortie=data/donnees/instance_personnelle.txt
+
 echo "--- instance degeneree : votes proportionnels aux couts"
 # tous les rapports votes/cout sont egaux : la borne du backtracking ne
 # distingue plus rien, et une foule de combinaisons donnent le meme total.
-$G --n=60 --enveloppe=moitie --graine=4242 --sortie=data/donnees/_tmp.txt
-awk 'NR==1 {print; next} {printf "%d %d %d\n", $1, $2, int($2 / 100)}' \
-    data/donnees/_tmp.txt > data/donnees/pire_cas_60.txt
+for k in 50 60; do
+    $G --n=$k --enveloppe=moitie --graine=4242 --sortie=data/donnees/_tmp.txt
+    awk 'NR==1 {print; next} {printf "%d %d %d\n", $1, $2, int($2 / 100)}' \
+        data/donnees/_tmp.txt > data/donnees/pire_cas_$k.txt
+done
 rm -f data/donnees/_tmp.txt
 
 echo "--- fichiers crees :"

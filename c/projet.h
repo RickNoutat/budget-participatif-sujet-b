@@ -104,6 +104,9 @@ int  algo_pd_eco(const Instance *inst, Solution *sol, size_t memoire_max);
 void algo_backtracking(const Instance *inst, Solution *sol,
                        int elagage_rapide, unsigned long long limite_noeuds);
 
+/* complement : algorithme hors sujet, rencontre au milieu (mitm.c) */
+int  algo_mitm(const Instance *inst, Solution *sol, size_t memoire_max);
+
 /* bonus : contrainte "au moins un projet par quartier" */
 void algo_glouton_quartiers(const Instance *inst, Solution *sol);
 int  algo_exhaustif_quartiers(const Instance *inst, Solution *sol,

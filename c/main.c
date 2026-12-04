@@ -33,10 +33,10 @@ typedef struct {
 
 /* Liste des algorithmes acceptes, et cle du temps associee pour "tous". */
 static const char *ALGOS[]     = { "glouton", "exhaustif", "pd",
-                                   "pd-eco", "backtracking" };
+                                   "pd-eco", "backtracking", "mitm" };
 static const char *CLES_TEMPS[] = { "TEMPS_GLOUTON_MS", "TEMPS_EXHAUSTIF_MS",
                                     "TEMPS_PD_MS", "TEMPS_PD_ECO_MS",
-                                    "TEMPS_BACKTRACKING_MS" };
+                                    "TEMPS_BACKTRACKING_MS", "TEMPS_MITM_MS" };
 #define NB_ALGOS ((int)(sizeof(ALGOS) / sizeof(ALGOS[0])))
 
 static void aide(FILE *f)
@@ -47,7 +47,10 @@ static void aide(FILE *f)
 "Utilisation : budget <algorithme> <fichier> [options]\n"
 "              budget <algorithme> -  [options]   (lit l'entree standard)\n"
 "\n"
-"Algorithmes : glouton, exhaustif, pd, pd-eco, backtracking, tous\n"
+"Algorithmes : glouton, exhaustif, pd, pd-eco, backtracking, mitm, tous\n"
+"\n"
+"  mitm est le COMPLEMENT : rencontre au milieu (Horowitz-Sahni 1974).\n"
+"  Exact, hors sujet : il coupe les projets en deux moities.\n"
 "\n"
 "Options :\n"
 "  --format=texte|csv    format de sortie (defaut texte)\n"
@@ -57,7 +60,8 @@ static void aide(FILE *f)
 "  --arrondi-mode=M      proche (defaut), inf ou sup\n"
 "  --max-exhaustif=N     refuse la recherche exhaustive au-dela de N\n"
 "                        projets (defaut 30)\n"
-"  --memoire-max=Mo      plafond memoire des tableaux de la PD (defaut 1024)\n"
+"  --memoire-max=Mo      plafond memoire des tableaux de la PD et de la\n"
+"                        moitie stockee par mitm (defaut 1024)\n"
 "  --elagage=strict|rapide   mode d'elagage du backtracking (defaut strict)\n"
 "  --limite-noeuds=N     garde-fou du backtracking (defaut 200000000)\n"
 "  --quartiers           BONUS : impose au moins un projet par quartier\n"
@@ -124,6 +128,16 @@ static int lancer(const char *algo, const Instance *inst, Solution *sol,
         }
         algo_backtracking(inst, sol, o->elagage_rapide, o->limite_noeuds);
         return sol->complet ? 0 : -1;
+    }
+    if (strcmp(algo, "mitm") == 0) {
+        if (inst->contrainte_quartiers) {
+            sol->complet = 0;
+            snprintf(sol->message, sizeof(sol->message),
+                     "la contrainte de quartiers n'est pas implementee pour "
+                     "mitm (utilisez pd ou exhaustif)");
+            return -1;
+        }
+        return algo_mitm(inst, sol, o->memoire_max);
     }
     sol->complet = 0;
     snprintf(sol->message, sizeof(sol->message), "algorithme inconnu : %s", algo);
@@ -271,7 +285,7 @@ int main(int argc, char **argv)
         if (strcmp(o.algo, ALGOS[k]) == 0) connu = 1;
     if (!connu)
         erreur("algorithme inconnu : %s (glouton, exhaustif, pd, pd-eco, "
-               "backtracking ou tous)", o.algo);
+               "backtracking, mitm ou tous)", o.algo);
 
     if (instance_lire(o.fichier, &inst, message, sizeof(message)) != 0)
         erreur("%s", message);

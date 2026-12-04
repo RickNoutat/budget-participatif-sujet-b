@@ -14,7 +14,7 @@ CFLAGS  ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
 LDLIBS  := -lm
 
 SOURCES := io.c outils.c glouton.c exhaustif.c dynamique.c \
-           backtracking.c quartiers.c main.c commun.c
+           backtracking.c quartiers.c mitm.c main.c commun.c
 OBJETS  := $(patsubst %.c,obj/%.o,$(SOURCES))
 
 .PHONY: tout debug clean

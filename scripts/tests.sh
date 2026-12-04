@@ -85,7 +85,7 @@ r=$($B glouton tests/16_cout_nul.txt | head -3 | tr '\n' '/')
 verifier "couts nuls / glouton" "VOTES 65/COUT 60/PROJETS 1 2 3/" "$r"
 
 echo "=== 5. Verification croisee sur 300 instances aleatoires ==="
-echo "    (exhaustif = pd = pd-eco = backtracking, sortie complete)"
+echo "    (exhaustif = pd = pd-eco = backtracking = mitm, sortie complete)"
 croise_ko=0
 for i in $(seq 1 300); do
     n=$(( (i % 13) + 2 ))
@@ -95,14 +95,17 @@ for i in $(seq 1 300); do
     p=$($B pd           "$TMP/r.txt" | head -3)
     q=$($B pd-eco       "$TMP/r.txt" | head -3)
     t=$($B backtracking "$TMP/r.txt" | head -3)
+    w=$($B mitm         "$TMP/r.txt" | head -3)
     g=$($B glouton      "$TMP/r.txt" | head -1)
-    if [ "$e" != "$p" ] || [ "$e" != "$q" ] || [ "$e" != "$t" ]; then
+    if [ "$e" != "$p" ] || [ "$e" != "$q" ] || [ "$e" != "$t" ] \
+       || [ "$e" != "$w" ]; then
         croise_ko=$((croise_ko + 1))
         echo "   desaccord sur la graine $((9000 + i)) (n=$n)"
         echo "     exhaustif    : $(echo "$e" | tr '\n' '/')"
         echo "     pd           : $(echo "$p" | tr '\n' '/')"
         echo "     pd-eco       : $(echo "$q" | tr '\n' '/')"
         echo "     backtracking : $(echo "$t" | tr '\n' '/')"
+        echo "     mitm         : $(echo "$w" | tr '\n' '/')"
     fi
     ve=$(echo "$e" | head -1 | cut -d' ' -f2)
     vg=$(echo "$g" | cut -d' ' -f2)

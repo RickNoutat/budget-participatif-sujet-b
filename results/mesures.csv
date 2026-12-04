@@ -1,89 +1,117 @@
 langage,cas,statut,mesure,mediane_ms,min_ms,max_ms,duree_totale_mediane_ms,memoire_pic_ko,repetitions
-C,glouton data/donnees/n_50.txt,OK,TEMPS_MS,0.004,0.004,0.005,10.584,1376,5
-C,glouton data/donnees/n_100.txt,OK,TEMPS_MS,0.007,0.006,0.009,9.861,1392,5
-C,glouton data/donnees/n_200.txt,OK,TEMPS_MS,0.012,0.008,0.013,4.678,1424,5
-C,glouton data/donnees/n_400.txt,OK,TEMPS_MS,0.020,0.016,0.022,4.515,1440,5
-C,glouton data/donnees/n_800.txt,OK,TEMPS_MS,0.039,0.034,0.045,4.480,1472,5
-C,glouton data/donnees/n_1600.txt,OK,TEMPS_MS,0.085,0.076,0.091,4.392,1536,5
-C,glouton data/donnees/n_3200.txt,OK,TEMPS_MS,0.172,0.163,0.174,4.418,1680,5
-C,glouton data/donnees/petite_commune.txt,OK,TEMPS_MS,0.002,0.001,0.002,4.422,1376,5
-C,glouton data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.023,0.019,0.025,4.393,1440,5
-C,glouton data/donnees/metropole.txt,OK,TEMPS_MS,0.274,0.268,0.292,4.441,1824,5
-C,exhaustif data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.022,0.022,0.025,4.369,1376,5
-C,exhaustif data/donnees/exhaustif_15.txt,OK,TEMPS_MS,0.795,0.780,0.883,4.431,1376,5
-C,exhaustif data/donnees/exhaustif_20.txt,OK,TEMPS_MS,27.696,27.598,27.928,38.051,1376,5
-C,exhaustif data/donnees/exhaustif_22.txt,OK,TEMPS_MS,113.785,112.831,115.050,127.015,1376,5
-C,exhaustif data/donnees/exhaustif_24.txt,OK,TEMPS_MS,501.298,495.777,503.938,545.598,1376,5
-C,exhaustif data/donnees/exhaustif_25.txt,OK,TEMPS_MS,1038.918,962.274,1099.582,1045.541,1376,5
+C,glouton data/donnees/n_50.txt,OK,TEMPS_MS,0.002,0.002,0.002,5.197,1376,5
+C,glouton data/donnees/n_100.txt,OK,TEMPS_MS,0.004,0.004,0.005,5.337,1392,5
+C,glouton data/donnees/n_200.txt,OK,TEMPS_MS,0.008,0.008,0.009,5.174,1424,5
+C,glouton data/donnees/n_400.txt,OK,TEMPS_MS,0.017,0.015,0.018,5.196,1440,5
+C,glouton data/donnees/n_800.txt,OK,TEMPS_MS,0.038,0.034,0.041,5.121,1472,5
+C,glouton data/donnees/n_1600.txt,OK,TEMPS_MS,0.082,0.082,0.084,5.152,1536,5
+C,glouton data/donnees/n_3200.txt,OK,TEMPS_MS,0.173,0.171,0.175,5.145,1680,5
+C,glouton data/donnees/petite_commune.txt,OK,TEMPS_MS,0.001,0.001,0.002,5.188,1376,5
+C,glouton data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.021,0.017,0.023,5.143,1440,5
+C,glouton data/donnees/metropole.txt,OK,TEMPS_MS,0.283,0.271,0.292,5.144,1808,5
+C,exhaustif data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.026,0.024,0.027,5.201,1376,5
+C,exhaustif data/donnees/exhaustif_15.txt,OK,TEMPS_MS,0.870,0.817,0.886,5.110,1376,5
+C,exhaustif data/donnees/exhaustif_20.txt,OK,TEMPS_MS,28.000,27.779,29.159,47.142,1376,5
+C,exhaustif data/donnees/exhaustif_22.txt,OK,TEMPS_MS,116.715,115.833,118.027,147.268,1376,5
+C,exhaustif data/donnees/exhaustif_24.txt,OK,TEMPS_MS,476.648,474.440,493.057,496.757,1376,5
+C,exhaustif data/donnees/exhaustif_25.txt,OK,TEMPS_MS,959.403,957.558,962.093,971.348,1376,5
 C,exhaustif data/donnees/petite_commune.txt --force,DEPASSEMENT,,,,,,,0
-C,pd      data/donnees/n_50.txt,OK,TEMPS_MS,54.762,53.541,73.269,75.202,399888,5
-C,pd-eco  data/donnees/n_50.txt,OK,TEMPS_MS,22.420,21.368,23.171,39.032,18688,5
-C,pd      data/donnees/n_100.txt,OK,TEMPS_MS,113.732,105.773,147.323,180.898,790528,5
-C,pd-eco  data/donnees/n_100.txt,OK,TEMPS_MS,40.163,39.555,40.510,75.033,19840,5
+C,pd      data/donnees/n_50.txt,OK,TEMPS_MS,46.133,45.561,72.102,76.778,399888,5
+C,pd-eco  data/donnees/n_50.txt,OK,TEMPS_MS,20.744,20.599,20.954,39.688,18688,5
+C,pd      data/donnees/n_100.txt,OK,TEMPS_MS,96.694,93.800,129.773,131.163,790528,5
+C,pd-eco  data/donnees/n_100.txt,OK,TEMPS_MS,39.802,38.160,57.917,74.964,19840,5
 C,pd      data/donnees/n_200.txt,ERREUR(code 1),,,,,,,0
-C,pd-eco  data/donnees/n_200.txt,OK,TEMPS_MS,78.355,73.278,79.991,126.396,21952,5
-C,pd-eco data/donnees/env_125000.txt  --arrondi=1000,OK,TEMPS_MS,0.016,0.015,0.020,9.453,1424,5
-C,pd-eco data/donnees/env_250000.txt  --arrondi=1000,OK,TEMPS_MS,0.032,0.031,0.033,4.906,1424,5
-C,pd-eco data/donnees/env_500000.txt  --arrondi=1000,OK,TEMPS_MS,0.066,0.062,0.068,4.592,1472,5
-C,pd-eco data/donnees/env_1000000.txt --arrondi=1000,OK,TEMPS_MS,0.146,0.140,0.210,4.581,1488,5
-C,pd-eco data/donnees/env_2000000.txt --arrondi=1000,OK,TEMPS_MS,0.314,0.309,0.364,4.604,1536,5
-C,pd-eco data/donnees/env_4000000.txt --arrondi=1000,OK,TEMPS_MS,0.716,0.706,0.734,4.891,1648,5
-C,pd-eco data/donnees/n_50.txt   --arrondi=1000,OK,TEMPS_MS,0.019,0.018,0.019,4.499,1424,5
-C,pd-eco data/donnees/n_200.txt  --arrondi=1000,OK,TEMPS_MS,0.061,0.060,0.065,4.484,1456,5
-C,pd-eco data/donnees/n_800.txt  --arrondi=1000,OK,TEMPS_MS,0.238,0.228,0.254,4.551,1536,5
-C,pd-eco data/donnees/n_3200.txt --arrondi=1000,OK,TEMPS_MS,0.895,0.859,1.221,9.502,1808,5
-C,pd-eco data/donnees/petite_commune.txt --arrondi=1000,OK,TEMPS_MS,0.020,0.019,0.021,4.637,1424,5
-C,pd-eco data/donnees/ville_moyenne.txt  --arrondi=1000,OK,TEMPS_MS,0.730,0.690,0.776,4.850,1616,5
-C,pd-eco data/donnees/metropole.txt      --arrondi=1000,OK,TEMPS_MS,80.193,79.528,81.121,126.190,14496,5
-C,backtracking data/donnees/exhaustif_20.txt,OK,TEMPS_MS,0.003,0.003,0.004,4.763,1376,5
-C,backtracking data/donnees/exhaustif_25.txt,OK,TEMPS_MS,0.003,0.002,0.004,4.656,1376,5
-C,backtracking data/donnees/exhaustif_30.txt,OK,TEMPS_MS,0.004,0.004,0.005,4.663,1376,5
-C,backtracking data/donnees/pire_cas_60.txt,OK,TEMPS_MS,323.598,320.288,332.823,340.635,1376,5
-C,backtracking data/donnees/petite_commune.txt,OK,TEMPS_MS,0.006,0.005,0.006,4.714,1376,5
-C,backtracking data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.225,0.215,0.229,4.650,1440,5
-C,backtracking data/donnees/pire_cas_60.txt --elagage=rapide,OK,TEMPS_MS,0.012,0.011,0.012,4.718,1376,5
-Python,glouton data/donnees/n_50.txt,OK,TEMPS_MS,0.065,0.062,0.218,37.163,10720,5
-Python,glouton data/donnees/n_100.txt,OK,TEMPS_MS,0.144,0.139,0.155,37.463,10704,5
-Python,glouton data/donnees/n_200.txt,OK,TEMPS_MS,0.339,0.308,0.409,38.784,10464,5
-Python,glouton data/donnees/n_400.txt,OK,TEMPS_MS,0.702,0.676,0.719,37.753,10576,5
-Python,glouton data/donnees/n_800.txt,OK,TEMPS_MS,1.605,1.566,2.504,38.548,10944,5
-Python,glouton data/donnees/n_1600.txt,OK,TEMPS_MS,3.623,3.500,3.777,38.982,10880,5
-Python,glouton data/donnees/n_3200.txt,OK,TEMPS_MS,7.731,7.582,8.118,72.828,11680,5
-Python,glouton data/donnees/petite_commune.txt,OK,TEMPS_MS,0.060,0.059,0.064,36.397,10688,5
-Python,glouton data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.895,0.876,1.017,39.341,10816,5
-Python,glouton data/donnees/metropole.txt,OK,TEMPS_MS,12.894,12.551,13.361,73.705,12240,5
-Python,exhaustif data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.630,0.558,0.676,37.349,10688,5
-Python,exhaustif data/donnees/exhaustif_15.txt,OK,TEMPS_MS,26.473,25.801,26.928,74.139,10672,5
-Python,exhaustif data/donnees/exhaustif_20.txt,OK,TEMPS_MS,1064.517,1037.443,1141.068,1102.318,10688,5
-Python,exhaustif data/donnees/exhaustif_22.txt,OK,TEMPS_MS,4706.817,4595.723,4875.376,4741.168,10400,5
-Python,exhaustif data/donnees/exhaustif_24.txt,OK,TEMPS_MS,20195.304,19778.000,20852.491,20235.801,10624,5
-Python,exhaustif data/donnees/exhaustif_25.txt,OK,TEMPS_MS,41048.410,40455.569,41820.847,41119.889,10640,5
+C,pd-eco  data/donnees/n_200.txt,OK,TEMPS_MS,73.959,72.781,76.568,126.914,21952,5
+C,pd-eco data/donnees/env_125000.txt  --arrondi=1000,OK,TEMPS_MS,0.016,0.015,0.016,4.729,1424,5
+C,pd-eco data/donnees/env_250000.txt  --arrondi=1000,OK,TEMPS_MS,0.032,0.031,0.034,4.555,1424,5
+C,pd-eco data/donnees/env_500000.txt  --arrondi=1000,OK,TEMPS_MS,0.067,0.065,0.076,4.459,1472,5
+C,pd-eco data/donnees/env_1000000.txt --arrondi=1000,OK,TEMPS_MS,0.152,0.151,0.158,4.380,1488,5
+C,pd-eco data/donnees/env_2000000.txt --arrondi=1000,OK,TEMPS_MS,0.305,0.301,0.330,4.468,1536,5
+C,pd-eco data/donnees/env_4000000.txt --arrondi=1000,OK,TEMPS_MS,0.758,0.692,0.985,4.406,1648,5
+C,pd-eco data/donnees/n_50.txt   --arrondi=1000,OK,TEMPS_MS,0.018,0.018,0.024,4.375,1424,5
+C,pd-eco data/donnees/n_200.txt  --arrondi=1000,OK,TEMPS_MS,0.059,0.057,0.061,4.465,1472,5
+C,pd-eco data/donnees/n_800.txt  --arrondi=1000,OK,TEMPS_MS,0.225,0.213,0.239,4.477,1552,5
+C,pd-eco data/donnees/n_3200.txt --arrondi=1000,OK,TEMPS_MS,0.869,0.859,0.879,4.377,1792,5
+C,pd-eco data/donnees/petite_commune.txt --arrondi=1000,OK,TEMPS_MS,0.018,0.017,0.024,4.421,1424,5
+C,pd-eco data/donnees/ville_moyenne.txt  --arrondi=1000,OK,TEMPS_MS,0.703,0.700,0.710,4.414,1616,5
+C,pd-eco data/donnees/metropole.txt      --arrondi=1000,OK,TEMPS_MS,80.522,79.674,85.928,129.448,14496,5
+C,backtracking data/donnees/exhaustif_20.txt,OK,TEMPS_MS,0.003,0.002,0.003,4.498,1376,5
+C,backtracking data/donnees/exhaustif_25.txt,OK,TEMPS_MS,0.003,0.003,0.004,4.461,1376,5
+C,backtracking data/donnees/exhaustif_30.txt,OK,TEMPS_MS,0.004,0.003,0.004,4.455,1376,5
+C,backtracking data/donnees/pire_cas_60.txt,OK,TEMPS_MS,325.484,318.441,367.139,349.028,1376,5
+C,backtracking data/donnees/petite_commune.txt,OK,TEMPS_MS,0.005,0.005,0.006,4.695,1376,5
+C,backtracking data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.221,0.212,0.228,4.455,1440,5
+C,backtracking data/donnees/pire_cas_60.txt --elagage=rapide,OK,TEMPS_MS,0.011,0.010,0.013,4.535,1376,5
+C,mitm data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.002,0.002,0.003,4.366,1376,5
+C,mitm data/donnees/exhaustif_15.txt,OK,TEMPS_MS,0.009,0.008,0.011,4.351,1376,5
+C,mitm data/donnees/exhaustif_20.txt,OK,TEMPS_MS,0.054,0.048,0.056,4.419,1424,5
+C,mitm data/donnees/exhaustif_22.txt,OK,TEMPS_MS,0.119,0.111,0.120,4.385,1424,5
+C,mitm data/donnees/exhaustif_24.txt,OK,TEMPS_MS,0.235,0.213,0.248,4.501,1472,5
+C,mitm data/donnees/exhaustif_25.txt,OK,TEMPS_MS,0.267,0.256,0.281,4.569,1472,5
+C,exhaustif data/donnees/exhaustif_30.txt,OK,TEMPS_MS,34964.746,34117.357,35469.799,34971.260,1376,5
+C,mitm      data/donnees/exhaustif_26.txt,OK,TEMPS_MS,0.471,0.448,0.490,4.402,1568,5
+C,mitm      data/donnees/exhaustif_28.txt,OK,TEMPS_MS,0.915,0.844,0.935,4.347,1760,5
+C,mitm      data/donnees/exhaustif_30.txt,OK,TEMPS_MS,1.992,1.927,2.048,9.370,2144,5
+C,mitm data/donnees/petite_commune.txt,OK,TEMPS_MS,3074.128,3011.610,3374.930,3090.950,787840,5
+C,mitm data/donnees/pire_cas_60.txt,ERREUR(code 1),,,,,,,0
+C,backtracking data/donnees/pire_cas_50.txt,OK,TEMPS_MS,7.620,7.337,7.708,19.438,1376,5
+C,mitm         data/donnees/pire_cas_50.txt,OK,TEMPS_MS,5170.696,5162.498,5301.617,5221.744,787840,5
+Python,glouton data/donnees/n_50.txt,OK,TEMPS_MS,0.056,0.054,0.060,39.619,10496,5
+Python,glouton data/donnees/n_100.txt,OK,TEMPS_MS,0.138,0.125,0.152,39.629,10496,5
+Python,glouton data/donnees/n_200.txt,OK,TEMPS_MS,0.305,0.294,0.320,39.654,10768,5
+Python,glouton data/donnees/n_400.txt,OK,TEMPS_MS,0.674,0.650,0.687,39.589,10576,5
+Python,glouton data/donnees/n_800.txt,OK,TEMPS_MS,1.585,1.477,1.706,39.558,10688,5
+Python,glouton data/donnees/n_1600.txt,OK,TEMPS_MS,3.436,3.281,3.603,39.150,10944,5
+Python,glouton data/donnees/n_3200.txt,OK,TEMPS_MS,7.536,7.375,7.809,39.604,11712,5
+Python,glouton data/donnees/petite_commune.txt,OK,TEMPS_MS,0.059,0.058,0.064,39.661,10480,5
+Python,glouton data/donnees/ville_moyenne.txt,OK,TEMPS_MS,0.877,0.867,0.923,39.549,10896,5
+Python,glouton data/donnees/metropole.txt,OK,TEMPS_MS,12.384,12.299,13.046,76.697,12288,5
+Python,exhaustif data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.615,0.593,0.665,39.629,10720,5
+Python,exhaustif data/donnees/exhaustif_15.txt,OK,TEMPS_MS,25.258,25.193,25.330,76.695,10752,5
+Python,exhaustif data/donnees/exhaustif_20.txt,OK,TEMPS_MS,1052.800,1038.207,1065.889,1117.887,10480,5
+Python,exhaustif data/donnees/exhaustif_22.txt,OK,TEMPS_MS,4536.128,4426.779,4875.167,4567.909,10736,5
+Python,exhaustif data/donnees/exhaustif_24.txt,OK,TEMPS_MS,20362.685,20125.042,20549.538,20411.128,10720,5
+Python,exhaustif data/donnees/exhaustif_25.txt,DEPASSEMENT,,,,,,,0
 Python,exhaustif data/donnees/petite_commune.txt --force,DEPASSEMENT,,,,,,,0
-Python,pd      data/donnees/n_50.txt,OK,TEMPS_MS,3984.576,3894.980,4024.842,4103.394,608128,5
-Python,pd-eco  data/donnees/n_50.txt,OK,TEMPS_MS,2935.479,2905.920,2986.922,2970.583,30368,5
-Python,pd      data/donnees/n_100.txt,OK,TEMPS_MS,7913.261,7811.294,7955.524,8086.166,1194096,5
-Python,pd-eco  data/donnees/n_100.txt,OK,TEMPS_MS,5719.463,5560.666,5820.219,5760.241,36448,5
+Python,pd      data/donnees/n_50.txt,OK,TEMPS_MS,4014.150,3902.251,4086.060,4112.499,608208,5
+Python,pd-eco  data/donnees/n_50.txt,OK,TEMPS_MS,2971.928,2933.624,3029.107,3033.420,30160,5
+Python,pd      data/donnees/n_100.txt,OK,TEMPS_MS,8009.218,7966.074,8277.879,8175.113,1194144,5
+Python,pd-eco  data/donnees/n_100.txt,OK,TEMPS_MS,5858.235,5795.084,6291.325,5924.369,36592,5
 Python,pd      data/donnees/n_200.txt,ERREUR(code 1),,,,,,,0
-Python,pd-eco  data/donnees/n_200.txt,OK,TEMPS_MS,10861.161,10520.110,11153.996,10936.778,42560,5
-Python,pd-eco data/donnees/env_125000.txt  --arrondi=1000,OK,TEMPS_MS,1.924,1.884,2.144,37.693,10736,5
-Python,pd-eco data/donnees/env_250000.txt  --arrondi=1000,OK,TEMPS_MS,4.275,4.222,4.462,39.476,10720,5
-Python,pd-eco data/donnees/env_500000.txt  --arrondi=1000,OK,TEMPS_MS,10.446,10.208,10.847,39.557,10768,5
-Python,pd-eco data/donnees/env_1000000.txt --arrondi=1000,OK,TEMPS_MS,26.504,25.044,26.605,74.230,10800,5
-Python,pd-eco data/donnees/env_2000000.txt --arrondi=1000,OK,TEMPS_MS,57.652,57.092,60.525,128.594,10832,5
-Python,pd-eco data/donnees/env_4000000.txt --arrondi=1000,OK,TEMPS_MS,127.439,123.905,129.941,186.752,10704,5
-Python,pd-eco data/donnees/n_50.txt   --arrondi=1000,OK,TEMPS_MS,2.842,2.698,2.871,38.881,10720,5
-Python,pd-eco data/donnees/n_200.txt  --arrondi=1000,OK,TEMPS_MS,10.917,10.631,11.066,39.511,10784,5
-Python,pd-eco data/donnees/n_800.txt  --arrondi=1000,OK,TEMPS_MS,39.994,39.361,41.179,74.627,10880,5
-Python,pd-eco data/donnees/n_3200.txt --arrondi=1000,OK,TEMPS_MS,155.566,150.695,160.917,236.012,11488,5
-Python,pd-eco data/donnees/petite_commune.txt --arrondi=1000,OK,TEMPS_MS,2.861,2.810,3.222,39.637,10480,5
-Python,pd-eco data/donnees/ville_moyenne.txt  --arrondi=1000,OK,TEMPS_MS,139.783,137.011,146.657,182.772,11040,5
-Python,pd-eco data/donnees/metropole.txt      --arrondi=1000,OK,TEMPS_MS,15220.696,14931.543,16197.719,15295.992,24800,5
-Python,backtracking data/donnees/exhaustif_20.txt,OK,TEMPS_MS,0.091,0.089,0.095,39.656,10688,5
-Python,backtracking data/donnees/exhaustif_25.txt,OK,TEMPS_MS,0.118,0.114,0.120,39.536,10448,5
-Python,backtracking data/donnees/exhaustif_30.txt,OK,TEMPS_MS,0.153,0.151,0.164,39.592,10704,5
-Python,backtracking data/donnees/pire_cas_60.txt,OK,TEMPS_MS,48547.936,48040.953,49772.030,48594.700,10752,5
-Python,backtracking data/donnees/petite_commune.txt,OK,TEMPS_MS,0.267,0.258,0.290,39.732,10464,5
-Python,backtracking data/donnees/ville_moyenne.txt,OK,TEMPS_MS,18.031,17.561,18.135,73.424,11120,5
-Python,backtracking data/donnees/pire_cas_60.txt --elagage=rapide,OK,TEMPS_MS,0.893,0.839,1.229,39.639,10448,5
-C (programme vide),glouton tests/00_exemple_sujet.txt,OK,TEMPS_MS,0.000,0.000,0.000,10.311,1344,5
-Python (programme vide),glouton tests/00_exemple_sujet.txt,OK,TEMPS_MS,0.000,0.000,0.000,19.528,9184,5
+Python,pd-eco  data/donnees/n_200.txt,OK,TEMPS_MS,10707.983,10633.920,11067.015,10758.124,42672,5
+Python,pd-eco data/donnees/env_125000.txt  --arrondi=1000,OK,TEMPS_MS,1.891,1.815,1.924,23.278,10544,5
+Python,pd-eco data/donnees/env_250000.txt  --arrondi=1000,OK,TEMPS_MS,4.157,4.064,4.371,46.001,10512,5
+Python,pd-eco data/donnees/env_500000.txt  --arrondi=1000,OK,TEMPS_MS,10.202,10.135,10.461,47.276,10544,5
+Python,pd-eco data/donnees/env_1000000.txt --arrondi=1000,OK,TEMPS_MS,26.175,25.505,26.467,47.259,10864,5
+Python,pd-eco data/donnees/env_2000000.txt --arrondi=1000,OK,TEMPS_MS,60.355,58.513,62.116,89.332,10864,5
+Python,pd-eco data/donnees/env_4000000.txt --arrondi=1000,OK,TEMPS_MS,128.249,126.049,132.894,200.788,11008,5
+Python,pd-eco data/donnees/n_50.txt   --arrondi=1000,OK,TEMPS_MS,2.956,2.906,2.990,47.332,10784,5
+Python,pd-eco data/donnees/n_200.txt  --arrondi=1000,OK,TEMPS_MS,10.865,10.648,11.145,47.307,10544,5
+Python,pd-eco data/donnees/n_800.txt  --arrondi=1000,OK,TEMPS_MS,40.597,39.271,41.298,88.346,10912,5
+Python,pd-eco data/donnees/n_3200.txt --arrondi=1000,OK,TEMPS_MS,154.422,151.619,160.573,202.812,11472,5
+Python,pd-eco data/donnees/petite_commune.txt --arrondi=1000,OK,TEMPS_MS,2.983,2.815,3.112,47.346,10512,5
+Python,pd-eco data/donnees/ville_moyenne.txt  --arrondi=1000,OK,TEMPS_MS,137.908,136.552,141.838,204.876,11056,5
+Python,pd-eco data/donnees/metropole.txt      --arrondi=1000,OK,TEMPS_MS,15420.611,14554.719,17938.267,15480.477,24992,5
+Python,backtracking data/donnees/exhaustif_20.txt,OK,TEMPS_MS,0.091,0.087,0.096,23.363,10768,5
+Python,backtracking data/donnees/exhaustif_25.txt,OK,TEMPS_MS,0.123,0.120,0.143,41.818,10496,5
+Python,backtracking data/donnees/exhaustif_30.txt,OK,TEMPS_MS,0.154,0.152,0.166,23.356,10752,5
+Python,backtracking data/donnees/pire_cas_60.txt,OK,TEMPS_MS,48100.616,47770.041,49244.132,48187.863,10784,5
+Python,backtracking data/donnees/petite_commune.txt,OK,TEMPS_MS,0.269,0.266,0.282,39.597,10768,5
+Python,backtracking data/donnees/ville_moyenne.txt,OK,TEMPS_MS,18.223,17.593,18.854,76.631,11440,5
+Python,backtracking data/donnees/pire_cas_60.txt --elagage=rapide,OK,TEMPS_MS,0.930,0.854,0.961,39.625,10512,5
+Python,mitm data/donnees/exhaustif_10.txt,OK,TEMPS_MS,0.058,0.052,0.059,39.617,10448,5
+Python,mitm data/donnees/exhaustif_15.txt,OK,TEMPS_MS,0.320,0.310,0.339,39.633,10768,5
+Python,mitm data/donnees/exhaustif_20.txt,OK,TEMPS_MS,1.525,1.464,1.533,39.645,10992,5
+Python,mitm data/donnees/exhaustif_22.txt,OK,TEMPS_MS,2.984,2.958,3.029,39.568,11312,5
+Python,mitm data/donnees/exhaustif_24.txt,OK,TEMPS_MS,6.358,6.147,6.402,39.534,11920,5
+Python,mitm data/donnees/exhaustif_25.txt,OK,TEMPS_MS,9.795,9.767,9.844,39.549,11920,5
+Python,exhaustif data/donnees/exhaustif_30.txt,DEPASSEMENT,,,,,,,0
+Python,mitm      data/donnees/exhaustif_26.txt,OK,TEMPS_MS,12.721,12.436,13.210,39.650,12880,5
+Python,mitm      data/donnees/exhaustif_28.txt,OK,TEMPS_MS,23.822,23.498,25.317,76.638,15744,5
+Python,mitm      data/donnees/exhaustif_30.txt,OK,TEMPS_MS,50.920,50.071,51.119,76.085,20832,5
+Python,mitm data/donnees/petite_commune.txt,DEPASSEMENT,,,,,,,0
+Python,mitm data/donnees/pire_cas_60.txt,ERREUR(code 1),,,,,,,0
+Python,backtracking data/donnees/pire_cas_50.txt,OK,TEMPS_MS,1072.147,1051.468,1085.285,1112.418,10496,5
+Python,mitm         data/donnees/pire_cas_50.txt,DEPASSEMENT,,,,,,,0
+C (programme vide),glouton tests/00_exemple_sujet.txt,OK,TEMPS_MS,0.000,0.000,0.000,5.448,1344,5
+Python (programme vide),glouton tests/00_exemple_sujet.txt,OK,TEMPS_MS,0.000,0.000,0.000,23.546,9344,5

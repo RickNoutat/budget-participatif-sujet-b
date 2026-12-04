@@ -10,11 +10,16 @@ programmation dynamique, backtracking avec élagage) et dans **deux langages**
 (C et Python), pour pouvoir comparer les approches entre elles et les deux
 langages entre eux.
 
+S'y ajoute une **cinquième approche, hors sujet**, demandée par le complément
+du projet : la *rencontre au milieu* (`mitm`), exacte, qui coupe les projets en
+deux moitiés. Elle est documentée dans [docs/ANNEXE_COMPLEMENT.pdf](docs/ANNEXE_COMPLEMENT.pdf).
+
 **Équipe** : Rick Noutat, Mensah Mawulolo, Mouamar Adjaho.
 
 Le rapport d'analyse est dans [`docs/RAPPORT.pdf`](docs/RAPPORT.pdf)
-(6 parties, 6 pages) et le support d'oral dans
-[`docs/SOUTENANCE.txt`](docs/SOUTENANCE.txt).
+(6 parties, 6 pages), l'annexe sur l'algorithme complémentaire dans
+[`docs/ANNEXE_COMPLEMENT.pdf`](docs/ANNEXE_COMPLEMENT.pdf), et le support
+d'oral dans [`docs/SOUTENANCE.txt`](docs/SOUTENANCE.txt).
 [`docs/notes_de_travail.md`](docs/notes_de_travail.md) est notre journal de
 travail — la version longue, qui ne fait pas partie du rendu mais qui nous
 sert de référence.
@@ -32,7 +37,7 @@ sert de référence.
 | `bench/` | la liste des cas de mesure (`cas_mesures.txt`, `cas_vide.txt`) |
 | `scripts/` | `comparer.py` et `mesurer.py` (fournis), plus nos scripts |
 | `results/` | les mesures (CSV) et les graphiques |
-| `docs/` | le rapport d'analyse en PDF et le support d'oral |
+| `docs/` | le rapport d'analyse, l'annexe du complément, le support d'oral |
 
 `c/commun.c`, `c/commun.h`, `c/lanceur_memoire.c`, `scripts/comparer.py` et
 `scripts/mesurer.py` sont les fichiers fournis avec le sujet, repris sans
@@ -50,6 +55,7 @@ on peut lire les deux versions d'un algorithme côte à côte.
 | recherche exhaustive | `c/exhaustif.c` | `python/sujetb/exhaustif.py` |
 | programmation dynamique | `c/dynamique.c` | `python/sujetb/dynamique.py` |
 | backtracking | `c/backtracking.c` | `python/sujetb/backtracking.py` |
+| rencontre au milieu (complément) | `c/mitm.c` | `python/sujetb/mitm.py` |
 | bonus quartiers | `c/quartiers.c` | `python/sujetb/quartiers.py` |
 | ligne de commande | `c/main.c` | `python/budget.py` |
 | générateur | `data/generateur.c` | `data/generateur.py` |
@@ -142,7 +148,8 @@ c/budget            glouton tests/00_exemple_sujet.txt
 python3 python/budget.py glouton tests/00_exemple_sujet.txt
 ```
 
-Algorithmes : `glouton`, `exhaustif`, `pd`, `pd-eco`, `backtracking`, `tous`.
+Algorithmes : `glouton`, `exhaustif`, `pd`, `pd-eco`, `backtracking`,
+`mitm`, `tous`.
 Python accepte en plus `pd-vectorise` (§ 9).
 
 Un `-` à la place du fichier lit l'entrée standard.
@@ -204,6 +211,7 @@ effectué, et sa définition est la même dans les deux langages :
 | `exhaustif` | les combinaisons testées |
 | `pd`, `pd-eco` | les cases de tableau calculées |
 | `backtracking` | les nœuds explorés de l'arbre |
+| `mitm` | les sous-ensembles énumérés dans les deux moitiés, plus les étapes de dichotomie |
 
 C'est l'invariant le plus fort entre les deux langages : à instance égale, les
 deux programmes affichent le **même** nombre d'opérations.
@@ -293,7 +301,7 @@ conséquence connue de l'arrondi — il est signalé comme un avertissement
 
 ---
 
-## 7. Les quatre approches
+## 7. Les approches
 
 | Approche | Temps | Mémoire | Exacte ? |
 |---|---|---|---|
@@ -302,6 +310,7 @@ conséquence connue de l'arrondi — il est signalé comme un avertissement
 | `pd` | O(n · M) | O(n · M) | oui |
 | `pd-eco` | O(n · M) | O(n + M) | oui |
 | `backtracking` | O(2ⁿ) au pire | O(n) | oui |
+| `mitm` *(complément, hors sujet)* | O(n · 2^(n/2)) | O(2^(n/2)) | oui |
 
 `M` est la **valeur** de l'enveloppe, pas la taille de l'entrée : la
 programmation dynamique est *pseudo-polynomiale*. `--arrondi=N` divise `M`
@@ -310,6 +319,14 @@ par `N` et c'est ce qui la rend utilisable sur les vraies tailles du sujet.
 `pd-eco` est l'optimisation mémoire demandée en bonus : elle ne garde que deux
 lignes de la table des coûts et un bit par case pour la remontée, au lieu de
 toute la table.
+
+`mitm` est l'algorithme supplémentaire demandé par le complément du projet
+(Horowitz & Sahni, 1974). Il remplace avantageusement la recherche exhaustive
+— même réponse exacte, plusieurs milliers de fois plus vite, et 50 projets au
+lieu de 25 — mais il reste très loin derrière le backtracking sur les trois
+communes du sujet, et son mur mémoire arrive tôt (769 Mo à 50 projets, refus à
+60). Le raisonnement complet, l'exemple déroulé et les mesures sont dans
+[docs/ANNEXE_COMPLEMENT.pdf](docs/ANNEXE_COMPLEMENT.pdf).
 
 ---
 
@@ -327,8 +344,12 @@ toute la table.
 * une série à **enveloppe variable** (`env_125000` … `env_4000000`,
   200 projets) ;
 * des cas particuliers : `tout_rentre_25`, `quartiers_18`, `quartiers_50`, et
-  `pire_cas_60` où les votes sont exactement proportionnels aux coûts, ce qui
-  rend la borne du backtracking inutile.
+  `pire_cas_50` / `pire_cas_60` où les votes sont exactement proportionnels
+  aux coûts, ce qui rend la borne du backtracking inutile ;
+* `instance_personnelle.txt` (6 projets, graine 2026) : l'instance de notre
+  groupe, assez petite pour être déroulée à la main. C'est elle qui sert
+  d'exemple dans la fiche de l'algorithme complémentaire, et le glouton s'y
+  trompe (93 votes au lieu de 97).
 
 Les coûts sont tirés entre 5 000 et 500 000 €, les votes entre 10 et 5 000,
 comme le demande le sujet, et le coût total dépasse toujours l'enveloppe.

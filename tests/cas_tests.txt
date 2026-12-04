@@ -79,3 +79,17 @@ pd            tests/15_grands_nombres.txt
 glouton       tests/14_quartiers.txt --quartiers
 exhaustif     tests/14_quartiers.txt --quartiers
 pd            tests/14_quartiers.txt --quartiers
+
+# ---------------------------------------------------------------------------
+#  COMPLEMENT : rencontre au milieu (mitm). Algorithme hors sujet, exact :
+#  il doit rendre exactement la meme sortie que le socle, et le meme
+#  OPERATIONS dans les deux langages.
+# ---------------------------------------------------------------------------
+mitm tests/00_exemple_sujet.txt
+mitm tests/01_aucun_projet.txt
+mitm tests/02_enveloppe_zero.txt
+mitm tests/05_votes_ex_aequo.txt
+mitm tests/16_cout_nul.txt
+mitm data/donnees/exhaustif_20.txt
+mitm data/donnees/exhaustif_25.txt
+mitm data/donnees/quartiers_18.txt --quartiers

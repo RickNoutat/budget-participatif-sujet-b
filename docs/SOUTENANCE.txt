@@ -116,7 +116,7 @@ affichent tous les deux 27 503 nœuds explorés, on sait qu'ils ont parcouru le
 même arbre dans le même ordre. Pas juste qu'ils sont tombés sur le même score
 par chance.
 
-Résultat : les 36 cas de tests/cas_tests.txt donnent exactement la même
+Résultat : les 44 cas de tests/cas_tests.txt donnent exactement la même
 sortie et le même code de retour dans les deux langages — c'est le script de
 comparaison fourni avec le sujet qui le vérifie, pas nous. Et les 35 tests
 fonctionnels passent des deux côtés, dont une vérification croisée sur 300
@@ -182,16 +182,17 @@ de l'attribution finale : 13 % de voix perdues, ça ne s'explique pas en
 conseil municipal.
 
 Deuxième question : jusqu'où la recherche exhaustive tient-elle ? Si on veut
-rester sous la seconde, le C passe la limite entre 24 et 25 projets — 0,50
-seconde à 24, 1,04 seconde à 25 — et le Python entre 19 et 20, puisqu'il est
-déjà à 1,06 seconde à 20 projets. À 30 projets, nous avons mesuré 35 secondes
-en C. À 50 projets, le programme refuse de démarrer et annonce lui-même son
-estimation : un an et sept mois de calcul.
+rester sous la seconde, le C passe la limite entre 24 et 25 projets — 0,48
+seconde à 24, 0,96 seconde à 25 — et le Python entre 19 et 20, puisqu'il est
+déjà à 1,05 seconde à 20 projets. À 25 projets, le Python ne tient même plus
+dans les 60 secondes que notre protocole accorde à une exécution. À 30
+projets, nous avons mesuré 35 secondes en C. À 50 projets, le programme refuse
+de démarrer et annonce lui-même son estimation : un an et sept mois de calcul.
 
 Et là il y a le chiffre que je trouve le plus parlant du projet. Sur cet
-algorithme, le C est 40 fois plus rapide que le Python. Quarante fois. Ça
+algorithme, le C est 43 fois plus rapide que le Python. Quarante-trois fois. Ça
 rapporte combien de projets en plus ? Cinq. Parce que le coût double à chaque
-projet ajouté : gagner un facteur 40, c'est gagner log₂(40), soit 5,3 projets.
+projet ajouté : gagner un facteur 43, c'est gagner log₂(43), soit 5,4 projets.
 Et c'est exactement l'écart qu'on mesure entre les deux langages.
 
 La leçon : si l'exhaustif ne tient pas, changer de langage ne vous sauvera
@@ -268,8 +269,9 @@ CONCLUSION                                               (Rick, ≈ 1 minute)
 Trois choses à retenir.
 
 La première : le choix de l'algorithme pèse beaucoup plus que celui du
-langage. Le Python est 70 fois plus lent que le C en médiane sur nos 41 cas de
-mesure, et sur l'exhaustif ce facteur ne rapporte que cinq projets de plus.
+langage. Le Python est entre 26 et 192 fois plus lent que le C selon
+l'algorithme, et sur l'exhaustif ce facteur ne rapporte que cinq projets de
+plus.
 
 La deuxième : la complexité théorique ne suffit pas à décider. Sur la
 métropole, le backtracking et la recherche exhaustive ont la même complexité
@@ -295,11 +297,14 @@ Glouton
   métropole ............... 0,011 % d'écart, 0,27 ms en C, 12,9 ms en Python
 
 Exhaustif
-  limite à 1 seconde ...... entre 24 et 25 projets en C, entre 19 et 20 en Python
-  25 projets .............. 1,04 s en C, 41 s en Python
-  30 projets .............. 35,1 s en C (≈ 23 min en Python, estimé au facteur 40)
+  limite à 1 seconde ...... 25 projets en C, 19 en Python
+  24 projets .............. 0,48 s en C, 20,4 s en Python
+  25 projets .............. 0,96 s en C ; en Python une des cinq exécutions
+                            dépasse les 60 s du protocole : mesure refusée
+  30 projets .............. 35,0 s en C, dépassement en Python
   50 projets .............. le programme refuse et annonce 1,59 an de calcul
-  débit ................... 32 millions de combinaisons/s en C, 0,82 M/s en Python
+  débit ................... 35 millions de combinaisons/s en C,
+                            0,82 M/s en Python (mesuré à 24 projets)
 
 Programmation dynamique
   coût d'une case ......... 0,64 à 0,89 ns en C, 76 à 159 ns en Python
@@ -329,12 +334,14 @@ Arrondi au millier
   mode « vers le haut » ... 0,65 à 0,78 % de voix en moins, jamais de dépassement
 
 Comparaison C / Python
-  rapport médian .......... 70 fois sur 41 cas de mesure
-  sur les 11 cas où le C dépasse la milliseconde : de 38 à 190 fois
-  sorties comparées ....... les 36 cas de tests/cas_tests.txt, zéro écart,
+  rapport médian .......... 44 fois sur 50 cas comparables — mais la médiane
+                            est tirée vers le bas par les cas trop courts
+                            pour être mesurés proprement
+  sur les 12 cas où le C dépasse la milliseconde : médiane 114, de 26 à 192
+  sorties comparées ....... les 44 cas de tests/cas_tests.txt, zéro écart,
                             sortie et code de retour compris
   tests ................... 35 sur 35 dans les deux langages
-  lignes de code .......... 2 425 en C contre 1 912 en Python (−21 %)
+  lignes de code .......... 2 741 en C contre 2 148 en Python (−22 %)
 
 Bonus quartiers
   un projet par quartier coûte 4 267 voix, soit 8,8 % du total
