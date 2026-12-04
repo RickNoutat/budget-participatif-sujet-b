@@ -1,0 +1,11 @@
+# Projets de cout nul : un projet gratuit qui rapporte des votes doit etre
+# pris, et un projet gratuit qui ne rapporte rien ne doit pas changer les
+# totaux. Ce cas met a l'epreuve le classement du glouton, ou le produit en
+# croix vaut 0 des deux cotes : sans classement explicite, l'ordre depend de
+# l'algorithme de tri, donc du langage.
+5 100
+1 0 25
+2 60 40
+3 0 0
+4 50 30
+5 100 55

@@ -1,0 +1,7 @@
+# Un cout qui ne tient pas sur un entier 64 bits signe (2^63 = 
+# 9223372036854775808). Le C le refuse via l'ERANGE de strtoll ; Python,
+# dont les entiers sont de taille arbitraire, doit refuser explicitement
+# pour rendre le meme code de retour 2.
+2 1000
+1 9223372036854775808 10
+2 50 20

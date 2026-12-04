@@ -1,0 +1,15 @@
+# Binaires compiles (regenerables avec "make")
+/budget
+/generateur
+obj/
+*.o
+
+# Python
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+# Livrables rediges (le rapport .docx et le speech sont rendus a part)
+*.docx
