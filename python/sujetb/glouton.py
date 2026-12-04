@@ -9,7 +9,7 @@ Complexite : O(n log n) pour le tri, O(n) pour le parcours.
 OPERATIONS  : nombre de projets examines (comme dans le pseudo-code du
               sujet ; le cout du tri n'y est pas compte).
 
-Equivalent de src/glouton.c.
+Equivalent de c/glouton.c.
 """
 
 from .entree_sortie import solution_recalculer

@@ -2,7 +2,7 @@
 entree_sortie.py : lecture et validation du fichier d'entree, affichage des
 resultats, auto-verification de la reponse.
 
-Equivalent de src/io.c. Les messages d'erreur sont volontairement
+Equivalent de c/io.c. Les messages d'erreur sont volontairement
 identiques, caractere pour caractere, a ceux de la version C : un diff des
 deux sorties d'erreur doit rester vide.
 """

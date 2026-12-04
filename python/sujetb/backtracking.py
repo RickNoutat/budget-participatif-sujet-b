@@ -26,7 +26,7 @@ Deux modes d'elagage :
 
 OPERATIONS : nombre de noeuds explores.
 
-Equivalent de src/backtracking.c. L'ordre d'exploration est le meme
+Equivalent de c/backtracking.c. L'ordre d'exploration est le meme
 (on essaie d'abord de prendre le projet, puis de ne pas le prendre), donc
 le nombre de noeuds est identique a celui de la version C.
 """

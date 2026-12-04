@@ -24,7 +24,7 @@ seulement du nombre de projets.
 
 OPERATIONS : nombre de cases calculees par la recurrence, soit n*(M+1).
 
-Equivalent de src/dynamique.c. Les tableaux sont des array('q'), soit
+Equivalent de c/dynamique.c. Les tableaux sont des array('q'), soit
 8 octets par case comme les `long long` du C : les chiffres de memoire des
 deux implementations sont donc directement comparables.
 

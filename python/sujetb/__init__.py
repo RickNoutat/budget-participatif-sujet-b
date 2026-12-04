@@ -1,16 +1,16 @@
 """
 sujetb : implementation Python du sujet B (allocation de budget
-participatif), portage de l'implementation C de src/.
+participatif), portage de l'implementation C de c/.
 
 Correspondance des modules :
-    modele.py            <- src/projet.h
-    entree_sortie.py     <- src/io.c
-    outils.py            <- src/outils.c
-    glouton.py           <- src/glouton.c
-    exhaustif.py         <- src/exhaustif.c
-    dynamique.py         <- src/dynamique.c
-    backtracking.py      <- src/backtracking.c
-    quartiers.py         <- src/quartiers.c
+    modele.py            <- c/projet.h
+    entree_sortie.py     <- c/io.c
+    outils.py            <- c/outils.c
+    glouton.py           <- c/glouton.c
+    exhaustif.py         <- c/exhaustif.c
+    dynamique.py         <- c/dynamique.c
+    backtracking.py      <- c/backtracking.c
+    quartiers.py         <- c/quartiers.c
     dynamique_rapide.py  <- (specifique Python : meme recurrence ecrite
                              avec les operations globales du langage)
 """

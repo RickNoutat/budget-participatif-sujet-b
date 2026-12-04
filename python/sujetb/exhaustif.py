@@ -11,7 +11,7 @@ Au-dela de n_max projets (30 par defaut) le calcul est refuse : le
 programme affiche a la place une estimation du temps necessaire, mesuree
 sur la machine courante. L'option --force passe outre.
 
-Equivalent de src/exhaustif.c. L'enumeration est volontairement ecrite de
+Equivalent de c/exhaustif.c. L'enumeration est volontairement ecrite de
 la meme facon qu'en C (boucle sur les masques, boucle interne sur les bits)
 pour que la comparaison des deux langages porte sur le langage et non sur
 une astuce d'implementation.

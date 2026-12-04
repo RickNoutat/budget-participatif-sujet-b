@@ -1,7 +1,7 @@
 """
 modele.py : types communs et constantes.
 
-Equivalent de src/projet.h dans l'implementation C. Les deux versions
+Equivalent de c/projet.h dans l'implementation C. Les deux versions
 partagent exactement les memes structures de donnees et les memes
 conventions, de facon que leurs sorties soient comparables ligne a ligne.
 

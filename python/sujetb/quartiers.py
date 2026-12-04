@@ -26,7 +26,7 @@ identifiants. A votes ET cout egaux, la combinaison rendue peut donc
 differer de celle de la recherche exhaustive ; VOTES et COUT, eux, sont
 toujours identiques.
 
-Equivalent de src/quartiers.c.
+Equivalent de c/quartiers.c.
 """
 
 from array import array
