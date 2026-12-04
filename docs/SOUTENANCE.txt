@@ -1,0 +1,385 @@
+================================================================================
+  SOUTENANCE — SUJET B : ALLOCATION DE BUDGET PARTICIPATIF
+  Rick Noutat · Mensah Mawulolo · Mouamar Adjaho
+================================================================================
+
+COMMENT SE SERVIR DE CE TEXTE
+-----------------------------
+Durée visée : 10 minutes de présentation, puis les questions.
+Le texte est écrit pour être dit, pas pour être lu à voix haute mot à mot.
+Les [crochets] sont des indications de régie : ce qu'on montre à l'écran,
+où on respire, ce qu'on écrit au tableau.
+
+Répartition proposée (à changer si vous préférez) :
+  Partie 1 — Rick     : le problème et les quatre approches      (≈ 3 min)
+  Partie 2 — Mensah   : les deux implémentations et la démo      (≈ 3 min)
+  Partie 3 — Mouamar  : les résultats et les six réponses        (≈ 3 min)
+  Conclusion — Rick                                              (≈ 1 min)
+
+À préparer avant d'entrer :
+  - un terminal, déjà dans le dossier du projet, programme compilé (make)
+  - la police du terminal en grand, fond clair
+  - docs/RAPPORT.pdf ouvert, et results/mesures.csv dans un autre onglet
+  - un cinquième onglet sur results/fig2_exhaustif.png : c'est la figure
+    qu'on vous demandera le plus probablement de commenter
+  - les commandes de la démo déjà tapées dans l'historique (flèche haut)
+
+
+================================================================================
+PARTIE 1 — LE PROBLÈME ET LES QUATRE APPROCHES          (Rick, ≈ 3 minutes)
+================================================================================
+
+Bonjour. Nous allons vous parler d'un problème que beaucoup de communes ont
+pour de vrai.
+
+Une mairie met une partie de son budget au vote des habitants. Les gens
+proposent des projets : une piste cyclable, un terrain de sport, la rénovation
+d'une bibliothèque. Chaque projet a un prix et récolte un certain nombre de
+voix. Le budget, lui, est fermé. Il faut donc choisir les projets qui
+rassemblent le plus de voix sans dépasser l'enveloppe.
+
+Et il y a une règle qui change tout : on prend un projet en entier ou pas du
+tout. On ne construit pas la moitié d'une piscine.
+
+[pause]
+
+Cette règle-là, c'est exactement le sac à dos 0/1. Le coût joue le poids, les
+voix jouent la valeur, le budget joue la capacité du sac.
+
+Reconnaître le problème, c'est rassurant, mais ça ne nous dit pas quoi faire.
+Parce que le sac à dos est NP-difficile : il n'existe pas d'algorithme à la
+fois exact et rapide dans tous les cas. Donc on est forcé de sacrifier quelque
+chose. Tout le projet consiste à choisir quoi.
+
+Nous avons implémenté quatre façons de sacrifier.
+
+La première, le glouton. On classe les projets par rentabilité — voix divisées
+par euro — et on prend dans l'ordre tant que ça rentre. C'est instantané. Mais
+ça sacrifie l'exactitude, et on va voir de combien.
+
+La deuxième, la recherche exhaustive. On essaie toutes les combinaisons
+possibles. C'est exact par construction, il n'y a rien à démontrer. Mais ça
+sacrifie le temps : avec n projets, il y a 2 puissance n combinaisons.
+
+La troisième, la programmation dynamique. On remplit un tableau : pour chaque
+nombre de projets et chaque budget intermédiaire, on note le meilleur score
+atteignable. C'est exact, et le temps est prévisible. Mais ça sacrifie la
+mémoire, et vous allez voir que c'est ce mur-là qu'on rencontre en premier.
+
+La quatrième, le backtracking avec élagage. On explore le même arbre que la
+recherche exhaustive, mais à chaque branche on calcule une borne : le meilleur
+score qu'on pourrait espérer si on s'autorisait à prendre des demi-projets.
+Si cette borne est déjà moins bonne que ce qu'on a trouvé ailleurs, on coupe
+la branche sans l'explorer. C'est exact aussi. Ce que ça sacrifie, c'est la
+garantie de durée : on ne peut pas promettre à l'avance combien de temps ça
+va prendre.
+
+Retenez cette dernière phrase, parce que c'est elle qui fait notre résultat le
+plus surprenant.
+
+[passer la parole]
+
+
+================================================================================
+PARTIE 2 — LES DEUX IMPLÉMENTATIONS ET LA DÉMO        (Mensah, ≈ 3 minutes)
+================================================================================
+
+Le sujet demandait de comparer des algorithmes. Nous avons décidé de les
+comparer dans deux langages : le C et le Python.
+
+Pourquoi ? Parce qu'on voulait pouvoir dire ce qui vient de l'algorithme et ce
+qui vient du langage. Si on ne mesure que le C, on ne sait pas si un
+algorithme est lent par nature ou lent parce qu'on l'a mal écrit.
+
+Donc nous avons écrit deux programmes complets. Même ligne de commande, mêmes
+algorithmes, mêmes messages d'erreur, mêmes codes de retour. Ils sont
+interchangeables.
+
+Et pour que la comparaison veuille dire quelque chose, il fallait prouver
+qu'ils donnent vraiment la même réponse. On s'est appuyés sur cinq choses.
+
+Un : le même générateur d'instances. On a écrit nous-mêmes un générateur
+aléatoire plutôt que d'utiliser celui de chaque langage, et il produit des
+fichiers identiques octet par octet. Les deux programmes travaillent donc
+exactement sur les mêmes données.
+
+Deux : la même règle de départage. Quand deux combinaisons différentes font le
+même nombre de voix, il faut bien en choisir une. On a fixé un ordre total :
+plus de voix d'abord, puis le coût le plus bas, puis le plus petit
+identifiant. Tous les algorithmes appliquent cette règle.
+
+Trois, et c'est notre meilleur outil : un compteur d'opérations. Chaque
+exécution affiche combien d'opérations l'algorithme a faites. Comme ce sont
+des opérations logiques et pas des cycles processeur, ce nombre doit être
+rigoureusement identique dans les deux langages. Quand le C et le Python
+affichent tous les deux 27 503 nœuds explorés, on sait qu'ils ont parcouru le
+même arbre dans le même ordre. Pas juste qu'ils sont tombés sur le même score
+par chance.
+
+Résultat : les 36 cas de tests/cas_tests.txt donnent exactement la même
+sortie et le même code de retour dans les deux langages — c'est le script de
+comparaison fourni avec le sujet qui le vérifie, pas nous. Et les 35 tests
+fonctionnels passent des deux côtés, dont une vérification croisée sur 300
+instances tirées au hasard où les quatre algorithmes exacts doivent rendre la
+même ligne.
+
+[pause — c'est le moment de l'anecdote]
+
+Et il y a eu une surprise. En écrivant la version Python, on s'est aperçu que
+les deux programmes ne rendaient pas la même liste de projets sur certaines
+instances. Le nombre de voix était bon des deux côtés, mais pas la liste.
+
+C'était un vrai bug, dans le C. Notre fonction de tri ne définissait pas
+complètement l'ordre : deux projets de même rentabilité pouvaient être rangés
+dans n'importe quel sens. Ça ne se voyait pas, parce que le tri du C et celui
+de Python ne traitent pas les égalités de la même façon. Nos 35 tests étaient
+verts. C'est la deuxième implémentation qui l'a trouvé.
+
+Pour nous, c'est la leçon de méthode du projet : écrire deux fois le même
+programme, c'est une façon de le tester.
+
+[DÉMO — garder le rythme, trois commandes]
+
+[1] c/budget tous tests/00_exemple_sujet.txt
+    « Voilà l'exemple du sujet. Regardez : le glouton trouve 75 voix. Les trois
+      algorithmes exacts trouvent 80. Dès cinq projets, le glouton se trompe. »
+
+[2] c/budget pd data/donnees/metropole.txt
+    « La métropole : 5 000 projets, 20 millions d'euros. La programmation
+      dynamique refuse de démarrer. Elle annonce qu'il lui faudrait 1 526 000
+      mégaoctets, soit à peu près 1 490 gigaoctets de mémoire. »
+
+[3] c/budget backtracking data/donnees/metropole.txt
+    « Le backtracking, sur la même instance : 25 millisecondes. Et 27 503
+      nœuds explorés, là où la programmation dynamique aurait dû remplir
+      100 milliards de cases. »
+
+[4] python3 python/budget.py backtracking data/donnees/metropole.txt
+    « Et le Python : exactement le même nombre de voix, exactement la même
+      liste de projets, exactement le même nombre de nœuds. 2,6 secondes au
+      lieu de 25 millisecondes. »
+
+[passer la parole]
+
+
+================================================================================
+PARTIE 3 — LES RÉSULTATS                              (Mouamar, ≈ 3 minutes)
+================================================================================
+
+Le sujet posait six questions. Je vais vous donner les six réponses, chiffrées.
+
+Première question : le glouton est-il toujours optimal ? Non. Sur 130
+instances, il trouve l'optimum 55 fois, soit 42 % des cas. L'écart moyen est
+de 0,64 %, mais le maximum est de 13,83 %.
+
+Et il y a quelque chose d'intéressant là-dedans. Le glouton est mauvais quand
+le budget est serré, et il s'améliore quand il y a beaucoup de projets : sur
+la petite commune il est à 4,9 % de l'optimum, sur la ville moyenne à 0,15 %,
+sur la métropole à 0,011 %. Autrement dit, il est mauvais sur les cas où on
+pourrait calculer l'optimum facilement, et excellent sur ceux où on ne peut
+pas. Pour nous, c'est un bon outil de simulation, mais ça ne doit pas décider
+de l'attribution finale : 13 % de voix perdues, ça ne s'explique pas en
+conseil municipal.
+
+Deuxième question : jusqu'où la recherche exhaustive tient-elle ? Si on veut
+rester sous la seconde, le C passe la limite entre 24 et 25 projets — 0,50
+seconde à 24, 1,04 seconde à 25 — et le Python entre 19 et 20, puisqu'il est
+déjà à 1,06 seconde à 20 projets. À 30 projets, nous avons mesuré 35 secondes
+en C. À 50 projets, le programme refuse de démarrer et annonce lui-même son
+estimation : un an et sept mois de calcul.
+
+Et là il y a le chiffre que je trouve le plus parlant du projet. Sur cet
+algorithme, le C est 40 fois plus rapide que le Python. Quarante fois. Ça
+rapporte combien de projets en plus ? Cinq. Parce que le coût double à chaque
+projet ajouté : gagner un facteur 40, c'est gagner log₂(40), soit 5,3 projets.
+Et c'est exactement l'écart qu'on mesure entre les deux langages.
+
+La leçon : si l'exhaustif ne tient pas, changer de langage ne vous sauvera
+jamais. Il faut changer d'algorithme.
+
+Troisième question : comment grandissent le temps et la mémoire de la
+programmation dynamique ? Le tableau fait n fois l'enveloppe, et le temps suit
+ce produit — pas tout à fait proportionnellement : quand on multiplie
+l'enveloppe par 32, le temps est multiplié par 45, parce que le coût d'une
+case monte de 0,64 à 0,89 nanoseconde à mesure que le tableau grossit. C'est
+du trafic mémoire, pas du calcul.
+
+Et c'est la mémoire qui bloque en premier. À l'euro près, dès 200 projets, la
+table complète réclame 1 534 mégaoctets : le programme refuse, dans les deux
+langages, avec le même message. Notre version économe fait le même calcul en
+78 millisecondes et 21 mégaoctets — 73 fois moins de mémoire.
+
+Il faut bien voir ce que ça veut dire. Doubler le nombre de projets, ça veut
+dire doubler le fichier d'entrée. Doubler l'enveloppe, ça veut dire ajouter un
+chiffre à une seule ligne du fichier. Écrire le budget en centimes au lieu
+d'euros multiplie le travail par cent, sans rien changer au problème.
+
+Quatrième question : la métropole. Vous l'avez vue. L'exhaustif est
+impossible. La programmation dynamique à l'euro près demande 1 490 gigaoctets,
+donc elle est refusée. Le glouton répond en un quart de milliseconde mais sans
+garantie. La programmation dynamique économe, avec les coûts arrondis au
+millier, passe en 80 millisecondes. Et le backtracking donne l'optimum prouvé
+à l'euro près en 25 millisecondes, en n'explorant que 27 503 nœuds.
+
+Ça veut dire que sur cette instance, l'algorithme qui n'offre aucune garantie
+théorique est de loin le plus rapide, et celui dont la complexité est
+rassurante est inutilisable. On ne s'y attendait pas.
+
+Cinquième question : faut-il arrondir les coûts au millier d'euros ? Oui, mais
+pas dans n'importe quel sens. L'arrondi divise le temps par plus de mille : la
+petite commune passe de 25,6 millisecondes à 19 microsecondes, la ville
+moyenne de 760 millisecondes à 0,65 milliseconde.
+
+Reste à choisir le sens. Arrondir vers le bas fait systématiquement dépasser
+l'enveloppe : 5 276 euros de trop sur la petite commune, 24 336 sur la ville
+moyenne. Arrondir au plus proche, c'est tentant, parce que sur nos deux
+premières communes il retrouve l'optimum exact, au vote près. Mais la garantie
+n'existe pas : sur la métropole, il dépasse de 545 euros, et à 10 000 euros de
+pas il dépasse déjà de 12 738 euros sur la ville moyenne.
+
+Donc notre recommandation est d'arrondir vers le haut. On perd entre 0,65 et
+0,78 % de voix, mais toute solution trouvée reste finançable. C'est une
+garantie, pas une chance.
+
+Sixième question : quel algorithme pour quelle commune ? Et la réponse nous a
+surpris, parce qu'elle ne change pas avec le langage.
+
+Sur les trois communes, c'est le backtracking qui donne l'optimum exact le
+plus vite, en C comme en Python : 6 microsecondes et 0,27 milliseconde sur la
+petite commune, 0,2 et 18 millisecondes sur la ville moyenne, 25 millisecondes
+et 2,6 secondes sur la métropole. Le langage change la durée, il ne change pas
+le classement.
+
+Mais le backtracking ne promet rien. Sur l'instance que nous avons construite
+pour le mettre en échec — 60 projets dont les voix sont exactement
+proportionnelles aux coûts — il explore 117 millions de nœuds, et met 48
+secondes en Python. Donc notre recommandation complète tient en deux lignes :
+le backtracking d'abord, et la programmation dynamique économe avec arrondi au
+millier comme filet de sécurité, parce que c'est la seule dont on sache
+annoncer la durée avant de lancer le calcul.
+
+[passer la parole]
+
+
+================================================================================
+CONCLUSION                                               (Rick, ≈ 1 minute)
+================================================================================
+
+Trois choses à retenir.
+
+La première : le choix de l'algorithme pèse beaucoup plus que celui du
+langage. Le Python est 70 fois plus lent que le C en médiane sur nos 41 cas de
+mesure, et sur l'exhaustif ce facteur ne rapporte que cinq projets de plus.
+
+La deuxième : la complexité théorique ne suffit pas à décider. Sur la
+métropole, le backtracking et la recherche exhaustive ont la même complexité
+au pire. L'un répond en 25 millisecondes, l'autre ne finira jamais.
+
+La troisième, c'est une leçon de méthode : le bug qu'on a corrigé, ce n'est
+pas un test qui l'a trouvé. C'est le désaccord entre deux implémentations
+indépendantes. On s'en resservira.
+
+Merci. On est prêts pour vos questions.
+
+
+================================================================================
+ANNEXE A — LES CHIFFRES À AVOIR EN TÊTE
+================================================================================
+
+Glouton
+  exemple du sujet ........ 75 voix contre 80 à l'optimum
+  moyenne sur 130 cas ..... 0,64 % d'écart, maximum 13,83 %
+  optimal ................. 55 fois sur 130, soit 42 %
+  petite commune .......... 4,90 % d'écart
+  ville moyenne ........... 0,15 % d'écart
+  métropole ............... 0,011 % d'écart, 0,27 ms en C, 12,9 ms en Python
+
+Exhaustif
+  limite à 1 seconde ...... entre 24 et 25 projets en C, entre 19 et 20 en Python
+  25 projets .............. 1,04 s en C, 41 s en Python
+  30 projets .............. 35,1 s en C (≈ 23 min en Python, estimé au facteur 40)
+  50 projets .............. le programme refuse et annonce 1,59 an de calcul
+  débit ................... 32 millions de combinaisons/s en C, 0,82 M/s en Python
+
+Programmation dynamique
+  coût d'une case ......... 0,64 à 0,89 ns en C, 76 à 159 ns en Python
+                            (il monte avec la taille du tableau : trafic mémoire)
+  table complète (pd) ..... refusée dès 200 projets à l'euro près : 1 534 Mo
+  version économe (pd-eco)  le même calcul en 78 ms et 21 Mo
+  gain de la version économe, à 100 projets : 2,8 fois plus rapide,
+                            40 fois moins de mémoire
+  petite commune (euro) ... 25,6 ms en C
+  ville moyenne (euro) .... 760 ms en C
+  métropole (euro) ........ refusée, 1 526 184 Mo soit 1 490 Go
+  métropole au millier .... 80 ms en C, 15,2 s en Python, 14 Mo
+
+Backtracking
+  petite commune .......... 120 nœuds, 0,006 ms en C
+  ville moyenne ........... 1 743 nœuds, 0,23 ms en C, 18 ms en Python
+  métropole ............... 27 503 nœuds, 25,1 ms en C, 2,59 s en Python
+  pire cas construit ...... 117 088 516 nœuds, 324 ms en C, 48,5 s en Python
+  élagage rapide sur ce cas  1 474 nœuds, 0,012 ms — même total de voix,
+                            mais la liste de projets n'est plus la canonique
+
+Arrondi au millier
+  gain de temps ........... 1 345 fois (petite commune), 1 165 (ville moyenne)
+  mode « au plus proche » . optimum exact sur les deux premières communes,
+                            mais dépasse de 545 EUR sur la métropole
+  mode « vers le bas » .... dépasse toujours : +5 276 EUR, puis +24 336 EUR
+  mode « vers le haut » ... 0,65 à 0,78 % de voix en moins, jamais de dépassement
+
+Comparaison C / Python
+  rapport médian .......... 70 fois sur 41 cas de mesure
+  sur les 11 cas où le C dépasse la milliseconde : de 38 à 190 fois
+  sorties comparées ....... les 36 cas de tests/cas_tests.txt, zéro écart,
+                            sortie et code de retour compris
+  tests ................... 35 sur 35 dans les deux langages
+  lignes de code .......... 2 425 en C contre 1 912 en Python (−21 %)
+
+Bonus quartiers
+  un projet par quartier coûte 4 267 voix, soit 8,8 % du total
+
+================================================================================
+ANNEXE B — QUESTIONS PROBABLES ET RÉPONSES COURTES
+================================================================================
+
+« Pourquoi avoir écrit le programme deux fois ? »
+  Pour séparer ce qui vient de l'algorithme de ce qui vient du langage. Et ça
+  nous a servi de test : c'est le portage qui a trouvé notre bug de tri.
+
+« Le backtracking est le plus rapide, pourquoi garder la PD ? »
+  Parce que le backtracking n'a aucune garantie de durée. Sur l'instance où
+  toutes les rentabilités sont égales, il explore 117 millions de nœuds et met
+  324 ms en C, 48,5 s en Python, là où la PD économe rend l'optimum en 513 ms
+  en C quelle que soit l'instance. On échange de la vitesse contre de la
+  prévisibilité : les deux se complètent.
+
+« Comment savoir à l'avance si le backtracking va tenir ? »
+  On ne sait pas. C'est une limite qu'on assume. On sait seulement qu'il est
+  bon quand les rentabilités sont variées et mauvais quand elles sont égales,
+  mais on n'a pas su construire d'indicateur calculable sur l'instance.
+
+« 0,64 % d'écart pour le glouton, c'est peu, pourquoi ne pas l'utiliser ? »
+  Parce que 0,64 % est une moyenne et que le maximum est de 13,83 %. Pour un
+  budget public, c'est le pire cas qui compte, pas la moyenne.
+
+« La PD est polynomiale, pourquoi parlez-vous d'explosion ? »
+  Elle est polynomiale en n et en M, mais M s'écrit avec log(M) chiffres. Donc
+  elle est exponentielle par rapport à la taille réelle de l'entrée. C'est ce
+  qu'on appelle pseudo-polynomial, et la métropole le montre : 1 490 Go.
+
+« Vos mesures viennent d'une seule machine ? »
+  Oui, un Apple M5, et c'est une limite qu'on signale dans le rapport. Les
+  rapports entre langages devraient se transposer, mais les effets de cache
+  dépendent de cette machine-là.
+
+« Pourquoi pas numpy pour accélérer le Python ? »
+  Parce que le sujet portait sur les algorithmes, pas sur les bibliothèques.
+  On a quand même écrit une variante avec les opérations en bloc du langage
+  standard : elle va 1,4 à 1,9 fois plus vite selon l'instance. Mais elle garde
+  un octet par case au lieu d'un bit, donc on a gardé les deux.
+
+« Que feriez-vous avec plus de temps ? »
+  Trois choses : le bonus quartiers pour le backtracking, ce qui demande
+  d'adapter la borne ; un indicateur qui prédirait le nombre de nœuds ; et des
+  mesures sur une deuxième architecture.

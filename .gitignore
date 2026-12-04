@@ -1,15 +1,19 @@
-# Binaires compiles (regenerables avec "make")
-/budget
-/generateur
-obj/
+# ---- binaires et objets compiles (make les reconstruit) ----
+/c/budget
+/c/vide
+/c/lanceur_memoire
+/c/obj/
+/data/generateur
 *.o
+*.exe
 
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
 
-# macOS
-.DS_Store
-
-# Livrables rediges (le rapport .docx et le speech sont rendus a part)
+# ---- brouillons du rapport ----
+# Le rendu est docs/RAPPORT.pdf ; les versions modifiables restent locales.
 *.docx
+
+# ---- systeme ----
+.DS_Store

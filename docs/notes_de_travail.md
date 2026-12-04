@@ -1,7 +1,19 @@
+> **Ce fichier n'est pas le rapport rendu.**
+>
+> Le rapport d'analyse demandé par le sujet est [`RAPPORT.pdf`](RAPPORT.pdf),
+> en 6 parties et 6 pages. Le fichier que vous lisez est notre journal de
+> travail : la version longue, écrite au fil du projet, dans laquelle nous
+> avons gardé les raisonnements, les essais abandonnés et les détails
+> d'implémentation qui ne tenaient pas dans six pages. Il est ici parce qu'il
+> nous sert de référence quand on nous demande un détail à l'oral, pas parce
+> qu'il fait partie du rendu.
+
+---
+
 # Rapport — Sujet B, allocation de budget participatif
 
 Le sujet demande **deux implémentations**. Elles existent : une en C
-(`src/`, binaire `./budget`) et une en Python (`python/`,
+(`c/`, binaire `c/budget`) et une en Python (`python/`,
 `python3 python/budget.py`). Elles mettent en œuvre les mêmes algorithmes,
 avec la même règle de départage, et rendent la même réponse — c'est vérifié
 automatiquement (§ 0). Toutes les conclusions de ce rapport s'appuient donc
@@ -14,13 +26,13 @@ donc résultats reproductibles. Les chiffres bruts sont dans :
 
 | Fichier | Contenu |
 |---|---|
-| `resultats/mesures.csv` | mesures de l'implémentation C |
-| `resultats/mesures_python.csv` | mesures de l'implémentation Python |
-| `resultats/comparaison.csv` | les deux, jointes, avec le rapport des temps |
-| `resultats/ecart_glouton.csv` | écart du glouton à l'optimum, 130 instances |
-| `resultats/arrondi.csv`, `arrondi_python.csv` | effet de l'arrondi des coûts |
+| `results/mesures.csv` | mesures des deux langages, produites par `scripts/mesurer.py` |
+| `results/ecart_glouton.csv` | écart du glouton à l'optimum, 130 instances |
+| `results/arrondi.csv` | effet de l'arrondi des coûts |
+| `results/fig*.png` | les graphiques du rapport |
 
-Regénérables par `make bench` (≈ 4 min) et `make bench-py` (≈ 5 min 30).
+Regénérables par `make mesures` (≈ 20 min), `make graphiques`, `make ecart`
+et `make arrondi`.
 
 Rappel des trois communes :
 
@@ -96,7 +108,7 @@ explicites (coût nul avec des votes → rapport infini, en premier ; coût non
 nul → produit en croix ; coût nul sans vote → en dernier). La comparaison est
 redevenue un **ordre total**, ce qui rend le résultat du tri indépendant de
 l'algorithme de tri, donc du langage. Le cas est devenu
-`tests/cas_limites/16_cout_nul.txt`.
+`tests/16_cout_nul.txt`.
 
 C'est l'intérêt concret de faire le travail deux fois : **la seconde
 implémentation est le meilleur test de la première.**
@@ -238,7 +250,7 @@ dynamique, elle, est au contraire très sensible à la constante.
 ### Lancée sur la petite commune (50 projets)
 
 Comme le demande le sujet. Les deux implémentations refusent, avec le même
-code de retour 3, et chacune annonce le temps qu'il faudrait *sur sa propre
+code de retour 1, et chacune annonce le temps qu'il faudrait *sur sa propre
 vitesse*, mesurée sur un échantillon réellement exécuté :
 
 ```
@@ -314,7 +326,7 @@ le même message** :
 
 ```
 [pd] refus : le tableau fait 5001 x 20000001 cases, soit 1526184.2 Mo
-     (limite 4096.0 Mo ; essayez --algo=pd-eco ou --arrondi=1000)
+     (limite 1024.0 Mo ; essayez l'algorithme pd-eco ou l'option --arrondi=1000)
 ```
 
 À ce message s'ajoute, côté Python, le coût fixe de l'interpréteur. Mesuré
@@ -430,7 +442,7 @@ langage.
 
 ### Mais le backtracking n'offre aucune garantie
 
-Sur une instance dégénérée construite exprès (`data/pire_cas_60.txt`,
+Sur une instance dégénérée construite exprès (`data/donnees/pire_cas_60.txt`,
 60 projets dont les votes sont proportionnels aux coûts, donc tous les
 rapports égaux), la borne ne distingue plus rien :
 
@@ -631,7 +643,7 @@ déplace très différemment selon l'approche.
 Médiane sur les calculs de plus de 0,5 ms mesurés dans les deux langages
 (43 couples) : **118×**, avec un minimum de 21× et un maximum de 150×.
 Chiffre produit par `scripts/comparer_mesures.py`, qui écrit aussi
-`resultats/comparaison.csv`.
+`results/mesures.csv`.
 
 L'explication tient en une phrase : **plus la boucle interne est simple, plus
 le C gagne.** La boucle de la PD ne fait que deux lectures de tableau, deux
@@ -684,7 +696,7 @@ complet `pd` **sur les deux critères à la fois** : 21,0 ms contre 47,8 ms
 En Python, ce confort disparaît. Le portage fidèle de `pd-eco` plafonne à
 10,9 millions de cases par seconde, et pour aller plus vite il faut
 **acheter de la vitesse avec de la mémoire** : c'est ce que fait
-`--algo=pd-vectorise` (voir README § 13), qui écrit la même récurrence avec
+l'algorithme `pd-vectorise` (voir README § 9), qui écrit la même récurrence avec
 les opérations globales du langage et garde un octet de trace par case au
 lieu d'un bit.
 
@@ -739,7 +751,7 @@ Mais Python a aussi demandé du code **que le C n'avait pas besoin d'écrire** :
   d'autres fichiers ;
 * la **vérification explicite de la borne 64 bits** à la lecture, pour
   refuser les mêmes entrées que l'`ERANGE` de `strtoll`
-  (`tests/cas_limites/17_borne_64_bits.txt`) ;
+  (`tests/17_borne_64_bits.txt`) ;
 * `array('q')` au lieu de listes, sans quoi la mémoire ne serait pas
   comparable : un entier Python occupe 28 octets, plus 8 pour le pointeur
   rangé dans la liste, soit **36 octets par case au lieu de 8** ;
@@ -775,7 +787,7 @@ simple lecture du nombre de lignes ne montre pas.
 
 ## Annexe A — bonus « au moins un projet par quartier »
 
-Sur `data/quartiers_50.txt` (50 projets, 6 quartiers, 1,5 M€) :
+Sur `data/donnees/quartiers_50.txt` (50 projets, 6 quartiers, 1,5 M€) :
 
 | Approche | Votes | Coût | C | Python | Rapport |
 |---|---|---|---|---|---|
@@ -813,13 +825,13 @@ make tests           # 35 tests sur l'implémentation C
 make tests-py        # les mêmes 35 tests sur l'implémentation Python
 make comparer        # 1 144 sorties comparées entre les deux
 
-make bench           # mesures du C      -> resultats/mesures.csv      (≈ 4 min)
-make bench-py        # mesures du Python -> resultats/mesures_python.csv (≈ 5 min 30)
+make mesures         # mesures des deux langages -> results/mesures.csv  (≈ 20 min)
+make graphiques      # graphiques                -> results/fig*.png     (≈ 5 s)
 ```
 
-`make bench-py` écrit aussi `resultats/comparaison.csv`, qui joint les deux
+`make mesures` écrit un seul fichier pour les deux langages, qui joint les deux
 séries de mesures et calcule le rapport des temps, et
-`resultats/journal_python.txt`, qui liste les cas volontairement écartés
+`results/mesures.csv`, dont la colonne `statut` marque les cas écartés
 côté Python (ceux qui demanderaient plus d'un quart d'heure) ainsi que les
 refus rencontrés. Les durées de ces cas sont extrapolées dans ce rapport à
 partir des débits mesurés, et c'est signalé par le mot *écartée* dans les

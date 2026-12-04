@@ -1,0 +1,117 @@
+# ============================================================================
+#  Liste des cas de mesure - Sujet B, allocation de budget participatif
+#
+#  Chaque ligne est passee telle quelle au programme par scripts/mesurer.py,
+#  qui releve la mediane de 5 executions et le pic de memoire :
+#
+#      python3 scripts/mesurer.py --cmd "c/budget" --langage C \
+#          --cas bench/cas_mesures.txt --sortie results/mesures.csv
+#      python3 scripts/mesurer.py --cmd "python3 python/budget.py" \
+#          --langage Python --cas bench/cas_mesures.txt \
+#          --sortie results/mesures.csv
+#
+#  La meme liste sert aux deux langages : toute difference lue dans
+#  results/mesures.csv vient donc du langage, pas du jeu de donnees.
+#  Une execution qui depasse 60 s est notee DEPASSEMENT ; c'est un resultat
+#  attendu sur plusieurs lignes ci-dessous, pas une panne.
+#
+#  Format d'une ligne : <algorithme> <fichier> [options]
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+#  Serie 1 - glouton, nombre de projets croissant (7 tailles, enveloppe fixee
+#  a 500 000 EUR). Sert a verifier le n log n annonce par la theorie.
+# ---------------------------------------------------------------------------
+glouton data/donnees/n_50.txt
+glouton data/donnees/n_100.txt
+glouton data/donnees/n_200.txt
+glouton data/donnees/n_400.txt
+glouton data/donnees/n_800.txt
+glouton data/donnees/n_1600.txt
+glouton data/donnees/n_3200.txt
+
+# ---------------------------------------------------------------------------
+#  Serie 2 - les trois communes du sujet, au glouton.
+# ---------------------------------------------------------------------------
+glouton data/donnees/petite_commune.txt
+glouton data/donnees/ville_moyenne.txt
+glouton data/donnees/metropole.txt
+
+# ---------------------------------------------------------------------------
+#  Serie 3 - recherche exhaustive, 2^n combinaisons (6 tailles).
+#  Le sujet demande 10, 15, 20 et 25 ; nous ajoutons 22 et 24 pour avoir
+#  assez de points entre 20 et 25, la ou la courbe decolle.
+# ---------------------------------------------------------------------------
+exhaustif data/donnees/exhaustif_10.txt
+exhaustif data/donnees/exhaustif_15.txt
+exhaustif data/donnees/exhaustif_20.txt
+exhaustif data/donnees/exhaustif_22.txt
+exhaustif data/donnees/exhaustif_24.txt
+exhaustif data/donnees/exhaustif_25.txt
+# Le sujet demande aussi la recherche exhaustive sur la petite commune :
+# 50 projets, donc 2^50 combinaisons. --force desarme le garde-fou des
+# 30 projets pour que le programme essaie vraiment, et que la mesure dise
+# ce qui se passe au lieu de refuser tout de suite. DEPASSEMENT attendu.
+exhaustif data/donnees/petite_commune.txt --force
+
+# ---------------------------------------------------------------------------
+#  Serie 4 - programmation dynamique a l'euro pres, nombre de projets
+#  croissant. Le tableau complet fait (n+1) x (enveloppe+1) cases : au-dela
+#  de n = 100 il depasse le plafond memoire et le programme refuse. La
+#  variante economique (pd-eco), qui ne garde que deux lignes, passe partout.
+#  C'est la comparaison qui justifie l'optimisation de la partie 5.
+# ---------------------------------------------------------------------------
+pd      data/donnees/n_50.txt
+pd-eco  data/donnees/n_50.txt
+pd      data/donnees/n_100.txt
+pd-eco  data/donnees/n_100.txt
+pd      data/donnees/n_200.txt
+pd-eco  data/donnees/n_200.txt
+
+# ---------------------------------------------------------------------------
+#  Serie 5 - programmation dynamique, enveloppe croissante a 200 projets
+#  (6 tailles). Les couts sont arrondis au millier d'euros, donc l'enveloppe
+#  passe de 125 a 4 000 unites : c'est la demonstration du caractere
+#  pseudo-polynomial, le temps suit la VALEUR de l'enveloppe et non n.
+# ---------------------------------------------------------------------------
+pd-eco data/donnees/env_125000.txt  --arrondi=1000
+pd-eco data/donnees/env_250000.txt  --arrondi=1000
+pd-eco data/donnees/env_500000.txt  --arrondi=1000
+pd-eco data/donnees/env_1000000.txt --arrondi=1000
+pd-eco data/donnees/env_2000000.txt --arrondi=1000
+pd-eco data/donnees/env_4000000.txt --arrondi=1000
+
+# ---------------------------------------------------------------------------
+#  Serie 6 - programmation dynamique economique en unites de 1000 EUR,
+#  nombre de projets croissant jusqu'a la metropole (7 tailles). C'est la
+#  seule configuration exacte qui tient sur les trois communes du sujet.
+# ---------------------------------------------------------------------------
+pd-eco data/donnees/n_50.txt   --arrondi=1000
+pd-eco data/donnees/n_200.txt  --arrondi=1000
+pd-eco data/donnees/n_800.txt  --arrondi=1000
+pd-eco data/donnees/n_3200.txt --arrondi=1000
+pd-eco data/donnees/petite_commune.txt --arrondi=1000
+pd-eco data/donnees/ville_moyenne.txt  --arrondi=1000
+pd-eco data/donnees/metropole.txt      --arrondi=1000
+
+# ---------------------------------------------------------------------------
+#  Serie 7 - backtracking avec elagage. Le nombre de noeuds explores depend
+#  de l'instance, pas seulement de sa taille : d'ou les deux extremes.
+#    - exhaustif_20/25/30 : instances ordinaires, l'elagage coupe tres tot ;
+#    - pire_cas_60 : votes exactement proportionnels aux couts, la borne
+#      superieure ne distingue plus rien et l'arbre ne se coupe plus ;
+#    - petite_commune et ville_moyenne : enveloppe tres serree, donc peu de
+#      combinaisons realisables.
+# ---------------------------------------------------------------------------
+backtracking data/donnees/exhaustif_20.txt
+backtracking data/donnees/exhaustif_25.txt
+backtracking data/donnees/exhaustif_30.txt
+backtracking data/donnees/pire_cas_60.txt
+backtracking data/donnees/petite_commune.txt
+backtracking data/donnees/ville_moyenne.txt
+
+# ---------------------------------------------------------------------------
+#  Serie 8 - l'elagage strict contre l'elagage rapide, sur l'instance la plus
+#  defavorable. Mesure le gain de la borne par relaxation fractionnaire.
+# ---------------------------------------------------------------------------
+backtracking data/donnees/pire_cas_60.txt --elagage=rapide

@@ -13,14 +13,10 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include "commun.h"   /* chrono_ms, erreur, allouer, ... (fourni par le kit) */
+
 #define VERSION_PROJET "1.0"
 
-/* Codes de retour du programme. */
-#define SORTIE_OK            0
-#define SORTIE_USAGE         1
-#define SORTIE_ENTREE        2   /* fichier d'entree invalide                */
-#define SORTIE_REFUS         3   /* calcul refuse (trop long / trop de RAM)  */
-#define SORTIE_VERIF         4   /* l'auto-verification a echoue             */
 
 /* --------------------------------------------------------------------------
  *  Un projet du budget participatif.
@@ -72,7 +68,7 @@ typedef struct {
 
 /* ----------------------------- io.c -------------------------------------- */
 int  instance_lire(const char *chemin, Instance *inst,
-                   char *erreur, size_t taille_erreur);
+                   char *msg, size_t taille_msg);
 void instance_liberer(Instance *inst);
 void instance_appliquer_arrondi(Instance *inst, long long pas, int mode);
 /* modes d'arrondi */
@@ -86,7 +82,7 @@ void solution_copier(Solution *dst, const Solution *src);
 void solution_recalculer(const Instance *inst, Solution *sol);
 int  solution_mieux(const Solution *a, const Solution *b, int n);
 int  solution_verifier(const Instance *inst, const Solution *sol,
-                       char *erreur, size_t taille_erreur);
+                       char *msg, size_t taille_msg);
 void solution_afficher(const Instance *inst, const Solution *sol, FILE *f);
 void solution_afficher_csv(const Instance *inst, const Solution *sol,
                            const char *algo, const char *fichier,
@@ -94,7 +90,7 @@ void solution_afficher_csv(const Instance *inst, const Solution *sol,
 void csv_entete(FILE *f);
 
 /* ----------------------------- outils.c ---------------------------------- */
-double     chrono_ms(void);
+/* chrono_ms() vient de commun.c (kit) : une seule horloge pour tout le projet. */
 size_t     memoire_pic_octets(void);
 void       trier_par_ratio(const Instance *inst, int *ordre);
 long long  cout_total_reel(const Instance *inst, const unsigned char *pris);

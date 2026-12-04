@@ -2,15 +2,16 @@
 """
 budget.py - interface en ligne de commande de l'implementation Python.
 
-Usage : python3 budget.py [options] fichier
+Utilisation : python3 python/budget.py <algorithme> <fichier> [options]
 
-Les options, les formats de sortie et les codes de retour sont identiques
-a ceux du binaire C ./budget : les deux programmes sont interchangeables et
-scripts/comparer.sh verifie qu'ils rendent la meme chose.
+L'interface, les formats de sortie et les codes de retour sont ceux imposes
+par la partie commune du sujet, et sont strictement identiques a ceux du
+binaire C c/budget : les deux programmes sont interchangeables, et
+scripts/comparer.py verifie qu'ils rendent la meme chose.
 
-Seule addition cote Python : --algo=pd-vectorise, la meme programmation
+Seule addition cote Python : l'algorithme pd-vectorise, la meme programmation
 dynamique ecrite avec les operations globales du langage (voir
-sujetb/dynamique_rapide.py). Elle n'entre pas dans --algo=tous.
+sujetb/dynamique_rapide.py). Il n'entre pas dans "tous".
 """
 
 import os
@@ -27,13 +28,18 @@ from sujetb.exhaustif import (algo_exhaustif,                # noqa: E402
                               algo_exhaustif_quartiers)
 from sujetb.glouton import algo_glouton, algo_glouton_quartiers  # noqa: E402
 from sujetb.modele import (ARRONDI_INF, ARRONDI_PROCHE,      # noqa: E402
-                           ARRONDI_SUP, EntreeInvalide, SORTIE_ENTREE,
-                           SORTIE_OK, SORTIE_REFUS, SORTIE_USAGE,
-                           SORTIE_VERIF, Solution, VERSION_PROJET)
-from sujetb.outils import memoire_pic_octets                 # noqa: E402
+                           ARRONDI_SUP, EntreeInvalide, Solution,
+                           VERSION_PROJET)
+from sujetb.outils import (Arret, afficher_temps, erreur,     # noqa: E402
+                           memoire_pic_octets)
 from sujetb.quartiers import algo_pd_quartiers               # noqa: E402
 
-ALGOS_TOUS = ("glouton", "exhaustif", "pd", "pd-eco", "backtracking")
+# Les algorithmes acceptes, et la cle de temps associee quand on enchaine
+# "tous" (le motif de scripts/mesurer.py n'accepte ni tiret ni accent).
+ALGOS = ("glouton", "exhaustif", "pd", "pd-eco", "backtracking")
+CLES_TEMPS = ("TEMPS_GLOUTON_MS", "TEMPS_EXHAUSTIF_MS", "TEMPS_PD_MS",
+              "TEMPS_PD_ECO_MS", "TEMPS_BACKTRACKING_MS")
+ALGOS_ACCEPTES = ALGOS + ("pd-vectorise", "tous")
 
 
 class Options:
@@ -43,7 +49,7 @@ class Options:
                  "details")
 
     def __init__(self):
-        self.algo = "glouton"
+        self.algo = None
         self.fichier = None
         self.format_csv = False
         self.entete_csv = False
@@ -60,12 +66,13 @@ class Options:
 
 AIDE = """Sujet B - Allocation de budget participatif (version %s, Python)
 
-Usage : budget.py [options] fichier
-        budget.py [options] -            (lit l'entree standard)
+Utilisation : budget.py <algorithme> <fichier> [options]
+              budget.py <algorithme> -  [options]   (lit l'entree standard)
+
+Algorithmes : glouton, exhaustif, pd, pd-eco, backtracking, tous
+              pd-vectorise (specifique a Python, hors de "tous")
 
 Options :
-  --algo=NOM            glouton (defaut), exhaustif, pd, pd-eco,
-                        backtracking, pd-vectorise, ou tous
   --format=texte|csv    format de sortie (defaut texte)
   --entete-csv          ecrit la ligne d'en-tete du CSV
   --arrondi=N           arrondit les couts a un multiple de N euros et
@@ -79,17 +86,19 @@ Options :
   --quartiers           BONUS : impose au moins un projet par quartier
                         (le fichier doit avoir une 4e colonne)
   --force               passe outre les refus de la recherche exhaustive
-  --details             ajoute temps et memoire sur la sortie d'erreur
+  --details             ajoute memoire et detail sur la sortie d'erreur
   --aide                affiche ce message
 
-Sortie texte :
+Sortie standard :
   VOTES <total de votes>
   COUT <total des couts>
   PROJETS <identifiants par ordre croissant>
   OPERATIONS <travail effectue>
 
-Codes de retour : 0 ok, 1 usage, 2 entree invalide, 3 calcul refuse,
-                  4 auto-verification en echec.
+Sortie d'erreur :
+  TEMPS_MS <duree du calcul>      (une cle par algorithme avec "tous")
+
+Codes de retour : 0 si tout va bien, 1 en cas d'erreur.
 """ % VERSION_PROJET
 
 
@@ -101,8 +110,18 @@ def _vaut(arg, cle):
     return None
 
 
+def _entier(texte, nom):
+    """Convertit un argument d'option en entier, ou arrete le programme.
+    Equivalent de texte_vers_entier() cote C."""
+    try:
+        return int(texte)
+    except ValueError:
+        erreur("%s attend un entier, recu : %s", nom, texte)
+
+
 def lancer(algo, inst, sol, o):
-    """Lance l'algorithme demande. Renvoie 0 si le calcul a abouti, -1 sinon."""
+    """Lance l'algorithme demande.
+    Renvoie 0 si le calcul a abouti, -1 sinon."""
     sol.message = ""
 
     if algo == "glouton":
@@ -142,34 +161,28 @@ def lancer(algo, inst, sol, o):
     return -1
 
 
-def executer(algo, inst, o, plusieurs):
+def executer(algo, inst, o, cle_temps, plusieurs):
+    """Execute un algorithme et affiche son resultat."""
     sol = Solution(inst.n)
-    rc = lancer(algo, inst, sol, o)
 
-    if rc != 0:
-        sys.stderr.write("[%s] %s\n"
-                         % (algo, sol.message or "calcul impossible"))
-        if o.format_csv:
-            es.solution_afficher_csv(inst, sol, algo, o.fichier, "refuse")
-        return SORTIE_REFUS
+    if lancer(algo, inst, sol, o) != 0:
+        # Un calcul refuse (trop de projets, trop de memoire, garde-fou
+        # atteint) est une erreur comme une autre : on le dit et on sort.
+        erreur("[%s] %s", algo, sol.message or "calcul impossible")
 
-    # ---- auto-verification ----
+    # ---- le programme verifie sa propre reponse ----
     statut = "ok"
-    erreur = es.solution_verifier(inst, sol)
-    if erreur:
+    message = es.solution_verifier(inst, sol)
+    if message:
         if inst.pas > 1 and sol.cout > inst.enveloppe:
-            # consequence connue de l'arrondi, pas un bug : on le signale
-            statut = "depassement"
-            sys.stderr.write("[%s] ATTENTION : l'arrondi au multiple de %d "
+            # Consequence connue de l'arrondi, pas un bug : on le signale
+            # sans arreter le programme.
+            statut = "arrondi_depasse"
+            sys.stderr.write("ATTENTION [%s] : l'arrondi au multiple de %d "
                              "fait depasser l'enveloppe de %d euros\n"
                              % (algo, inst.pas, sol.cout - inst.enveloppe))
         else:
-            sys.stderr.write("[%s] ECHEC DE L'AUTO-VERIFICATION : %s\n"
-                             % (algo, erreur))
-            if o.format_csv:
-                es.solution_afficher_csv(inst, sol, algo, o.fichier,
-                                         "invalide")
-            return SORTIE_VERIF
+            erreur("[%s] auto-verification en echec : %s", algo, message)
 
     if o.format_csv:
         es.solution_afficher_csv(inst, sol, algo, o.fichier, statut)
@@ -179,25 +192,32 @@ def executer(algo, inst, o, plusieurs):
         es.solution_afficher(inst, sol)
         if plusieurs:
             sys.stdout.write("\n")
+
+    afficher_temps(cle_temps, sol.temps_ms)
     if o.details:
-        sys.stderr.write("[%s] temps %.3f ms, memoire %.1f Ko, "
+        sys.stderr.write("[%s] memoire des tableaux %.1f Ko, "
                          "pic du processus %.1f Mo\n"
-                         % (algo, sol.temps_ms, sol.memoire_octets / 1024.0,
+                         % (algo, sol.memoire_octets / 1024.0,
                             memoire_pic_octets() / 1048576.0))
-    return SORTIE_OK
 
 
 def executer_ligne_de_commande(argv):
     o = Options()
 
+    # --aide est accepte n'importe ou, et avant tout le reste.
     for a in argv[1:]:
         if a in ("--aide", "-h", "--help"):
             sys.stdout.write(AIDE)
-            return SORTIE_OK
-        v = _vaut(a, "--algo")
-        if v is not None:
-            o.algo = v
-            continue
+            return
+
+    if len(argv) < 3:
+        erreur("utilisation : %s <algorithme> <fichier> [options] "
+               "(--aide pour la liste)", argv[0])
+
+    o.algo = argv[1]
+    o.fichier = argv[2]
+
+    for a in argv[3:]:
         v = _vaut(a, "--format")
         if v is not None:
             if v == "csv":
@@ -205,8 +225,7 @@ def executer_ligne_de_commande(argv):
             elif v == "texte":
                 o.format_csv = False
             else:
-                sys.stderr.write("format inconnu : %s\n" % v)
-                return SORTIE_USAGE
+                erreur("format inconnu : %s (texte ou csv)", v)
             continue
         if a == "--entete-csv":
             o.entete_csv = True
@@ -220,26 +239,30 @@ def executer_ligne_de_commande(argv):
             elif v == "sup":
                 o.mode_arrondi = ARRONDI_SUP
             else:
-                sys.stderr.write("mode d'arrondi inconnu : %s\n" % v)
-                return SORTIE_USAGE
+                erreur("mode d'arrondi inconnu : %s (proche, inf ou sup)", v)
             continue
         v = _vaut(a, "--arrondi")
         if v is not None:
-            o.pas = int(v)
+            o.pas = _entier(v, "--arrondi")
             if o.pas < 0:
-                sys.stderr.write("--arrondi doit etre positif\n")
-                return SORTIE_USAGE
+                erreur("--arrondi attend un entier positif, recu : %s", v)
             continue
         v = _vaut(a, "--max-exhaustif")
         if v is not None:
-            o.max_exhaustif = int(v)
+            o.max_exhaustif = _entier(v, "--max-exhaustif")
+            if not 0 <= o.max_exhaustif <= 64:
+                erreur("--max-exhaustif attend un entier de 0 a 64, "
+                       "recu : %s", v)
             continue
         v = _vaut(a, "--memoire-max")
         if v is not None:
-            mo = float(v)
-            if mo <= 0:
-                sys.stderr.write("--memoire-max doit etre positif\n")
-                return SORTIE_USAGE
+            try:
+                mo = float(v)
+            except ValueError:
+                mo = 0.0
+            if not mo > 0:
+                erreur("--memoire-max attend un nombre de megaoctets "
+                       "positif, recu : %s", v)
             o.memoire_max = int(mo * 1048576.0)
             continue
         v = _vaut(a, "--elagage")
@@ -249,12 +272,14 @@ def executer_ligne_de_commande(argv):
             elif v == "rapide":
                 o.elagage_rapide = True
             else:
-                sys.stderr.write("elagage inconnu : %s\n" % v)
-                return SORTIE_USAGE
+                erreur("mode d'elagage inconnu : %s (strict ou rapide)", v)
             continue
         v = _vaut(a, "--limite-noeuds")
         if v is not None:
-            o.limite_noeuds = int(v)
+            o.limite_noeuds = _entier(v, "--limite-noeuds")
+            if o.limite_noeuds <= 0:
+                erreur("--limite-noeuds attend un entier positif, "
+                       "recu : %s", v)
             continue
         if a == "--quartiers":
             o.quartiers = True
@@ -265,49 +290,35 @@ def executer_ligne_de_commande(argv):
         if a == "--details":
             o.details = True
             continue
-        if a.startswith("--"):
-            sys.stderr.write("option inconnue : %s (--aide pour la liste)\n"
-                             % a)
-            return SORTIE_USAGE
-        if o.fichier is not None:
-            sys.stderr.write("un seul fichier attendu\n")
-            return SORTIE_USAGE
-        o.fichier = a
+        erreur("option inconnue : %s (--aide pour la liste)", a)
 
-    if o.entete_csv:
-        es.csv_entete()
-
-    if o.fichier is None:
-        if o.entete_csv:
-            return SORTIE_OK
-        sys.stderr.write(AIDE)
-        return SORTIE_USAGE
+    # On refuse un algorithme inconnu avant de lire le fichier : le message
+    # est plus clair, et le comportement est le meme dans les deux langages.
+    if o.algo not in ALGOS_ACCEPTES:
+        erreur("algorithme inconnu : %s (glouton, exhaustif, pd, pd-eco, "
+               "backtracking ou tous)", o.algo)
 
     try:
         inst = es.instance_lire(o.fichier)
     except EntreeInvalide as e:
-        sys.stderr.write("ENTREE INVALIDE : %s\n" % e)
-        return SORTIE_ENTREE
+        erreur("%s", e)
 
     if o.quartiers:
         if not inst.avec_quartiers:
-            sys.stderr.write("ENTREE INVALIDE : --quartiers demande une 4e "
-                             "colonne 'quartier' sur chaque ligne de "
-                             "projet\n")
-            return SORTIE_ENTREE
+            erreur("--quartiers demande une 4e colonne 'quartier' sur chaque "
+                   "ligne de projet")
         inst.contrainte_quartiers = True
 
     es.instance_appliquer_arrondi(inst, o.pas, o.mode_arrondi)
 
-    code = SORTIE_OK
+    if o.entete_csv:
+        es.csv_entete()
+
     if o.algo == "tous":
-        for nom in ALGOS_TOUS:
-            r = executer(nom, inst, o, True)
-            if r == SORTIE_VERIF:
-                code = SORTIE_VERIF
+        for nom, cle in zip(ALGOS, CLES_TEMPS):
+            executer(nom, inst, o, cle, True)
     else:
-        code = executer(o.algo, inst, o, False)
-    return code
+        executer(o.algo, inst, o, "TEMPS_MS", False)
 
 
 def main(argv):
@@ -315,17 +326,25 @@ def main(argv):
     donc la limite de Python et on execute dans un fil dote d'une grande
     pile, ce qui est l'equivalent de la pile d'appels native du C."""
     sys.setrecursionlimit(1000000)
-    resultat = []
+    codes = []
+
+    def travail():
+        try:
+            executer_ligne_de_commande(argv)
+        except Arret:
+            codes.append(1)
+        else:
+            codes.append(0)
+
     try:
         threading.stack_size(256 * 1024 * 1024)
     except (ValueError, RuntimeError):
         pass
-    fil = threading.Thread(
-        target=lambda: resultat.append(executer_ligne_de_commande(argv)))
+    fil = threading.Thread(target=travail)
     fil.start()
     fil.join()
     sys.stdout.flush()
-    return resultat[0] if resultat else SORTIE_USAGE
+    return codes[0] if codes else 1
 
 
 if __name__ == "__main__":

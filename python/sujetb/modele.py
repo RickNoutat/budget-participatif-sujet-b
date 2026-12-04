@@ -14,13 +14,6 @@ implementations refusent exactement les memes entrees.
 
 VERSION_PROJET = "1.0"
 
-# Codes de retour du programme (identiques a ceux du C).
-SORTIE_OK = 0
-SORTIE_USAGE = 1
-SORTIE_ENTREE = 2   # fichier d'entree invalide
-SORTIE_REFUS = 3    # calcul refuse (trop long / trop de RAM)
-SORTIE_VERIF = 4    # l'auto-verification a echoue
-
 # Modes d'arrondi des couts.
 ARRONDI_PROCHE = 0
 ARRONDI_INF = 1
@@ -32,7 +25,8 @@ MAX_I64 = (1 << 63) - 1
 
 
 class EntreeInvalide(Exception):
-    """Fichier d'entree refuse : correspond au code de retour 2."""
+    """Fichier d'entree refuse. budget.py la transforme en
+    "ERREUR <explication>" sur la sortie d'erreur, avec le code 1."""
 
 
 class Projet:

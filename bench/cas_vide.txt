@@ -1,0 +1,5 @@
+# Un seul cas, pour mesurer la memoire de base du langage avec le programme
+# vide (c/vide et python/vide.py). Les arguments sont ignores par ces deux
+# programmes : ils ne sont la que pour que la commande ait exactement la
+# meme forme que celle du vrai programme.
+glouton tests/00_exemple_sujet.txt

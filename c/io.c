@@ -58,12 +58,12 @@ static int lire_entiers(const char *ligne, long long *vals, int max, int *nb)
 /* Lit la prochaine ligne utile (ni vide, ni commentaire).
  * Renvoie 1 si une ligne a ete lue, 0 a la fin du fichier, -1 si erreur.  */
 static int ligne_suivante(FILE *f, char *buf, size_t taille,
-                          long *num_ligne, char *erreur, size_t te)
+                          long *num_ligne, char *msg, size_t te)
 {
     while (fgets(buf, (int)taille, f)) {
         (*num_ligne)++;
         if (strchr(buf, '\n') == NULL && !feof(f)) {
-            snprintf(erreur, te, "ligne %ld trop longue (max %d caracteres)",
+            snprintf(msg, te, "ligne %ld trop longue (max %d caracteres)",
                      *num_ligne, (int)taille - 1);
             return -1;
         }
@@ -103,7 +103,7 @@ static int comparer_ll(const void *a, const void *b)
  *    - les identifiants sont uniques
  *  Les lignes vides et les lignes commencant par '#' sont ignorees.
  * ------------------------------------------------------------------------*/
-int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
+int instance_lire(const char *chemin, Instance *inst, char *msg, size_t te)
 {
     FILE *f;
     char buf[TAILLE_LIGNE];
@@ -113,52 +113,52 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
 
     memset(inst, 0, sizeof(*inst));
     inst->pas = 1;
-    erreur[0] = '\0';
+    msg[0] = '\0';
 
     if (strcmp(chemin, "-") == 0) {
         f = stdin;
     } else {
         f = fopen(chemin, "r");
         if (!f) {
-            snprintf(erreur, te, "impossible d'ouvrir %s", chemin);
+            snprintf(msg, te, "impossible d'ouvrir %s", chemin);
             return -1;
         }
     }
 
     /* ---- en-tete ---- */
-    r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, erreur, te);
+    r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, msg, te);
     if (r < 0)  { if (f != stdin) fclose(f); return -1; }
     if (r == 0) {
-        snprintf(erreur, te, "fichier vide : l'en-tete 'n enveloppe' manque");
+        snprintf(msg, te, "fichier vide : l'en-tete 'n enveloppe' manque");
         if (f != stdin) fclose(f);
         return -1;
     }
     if (lire_entiers(buf, vals, 8, &nb) != 0) {
-        snprintf(erreur, te, "ligne %ld : l'en-tete contient un jeton qui "
+        snprintf(msg, te, "ligne %ld : l'en-tete contient un jeton qui "
                  "n'est pas un entier 64 bits", num_ligne);
         if (f != stdin) fclose(f);
         return -1;
     }
     if (nb != 2) {
-        snprintf(erreur, te, "ligne %ld : l'en-tete doit contenir 2 entiers "
+        snprintf(msg, te, "ligne %ld : l'en-tete doit contenir 2 entiers "
                  "(nombre de projets, enveloppe), %d trouve(s)", num_ligne, nb);
         if (f != stdin) fclose(f);
         return -1;
     }
     if (vals[0] < 0) {
-        snprintf(erreur, te, "ligne %ld : nombre de projets negatif (%lld)",
+        snprintf(msg, te, "ligne %ld : nombre de projets negatif (%lld)",
                  num_ligne, vals[0]);
         if (f != stdin) fclose(f);
         return -1;
     }
     if (vals[0] > INT_MAX) {
-        snprintf(erreur, te, "ligne %ld : nombre de projets trop grand (%lld)",
+        snprintf(msg, te, "ligne %ld : nombre de projets trop grand (%lld)",
                  num_ligne, vals[0]);
         if (f != stdin) fclose(f);
         return -1;
     }
     if (vals[1] < 0) {
-        snprintf(erreur, te, "ligne %ld : enveloppe negative (%lld)",
+        snprintf(msg, te, "ligne %ld : enveloppe negative (%lld)",
                  num_ligne, vals[1]);
         if (f != stdin) fclose(f);
         return -1;
@@ -171,7 +171,7 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
     if (inst->n > 0) {
         inst->projets = (Projet *)calloc((size_t)inst->n, sizeof(Projet));
         if (!inst->projets) {
-            snprintf(erreur, te, "memoire insuffisante pour %d projets", inst->n);
+            snprintf(msg, te, "memoire insuffisante pour %d projets", inst->n);
             if (f != stdin) fclose(f);
             return -1;
         }
@@ -179,24 +179,24 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
 
     /* ---- lignes de projets ---- */
     for (i = 0; i < inst->n; i++) {
-        r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, erreur, te);
+        r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, msg, te);
         if (r < 0) { instance_liberer(inst); if (f != stdin) fclose(f); return -1; }
         if (r == 0) {
-            snprintf(erreur, te, "l'en-tete annonce %d projets mais le fichier "
+            snprintf(msg, te, "l'en-tete annonce %d projets mais le fichier "
                      "n'en contient que %d", inst->n, i);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
             return -1;
         }
         if (lire_entiers(buf, vals, 8, &nb) != 0) {
-            snprintf(erreur, te, "ligne %ld : jeton qui n'est pas un entier "
+            snprintf(msg, te, "ligne %ld : jeton qui n'est pas un entier "
                      "64 bits", num_ligne);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
             return -1;
         }
         if (nb != 3 && nb != 4) {
-            snprintf(erreur, te, "ligne %ld : un projet s'ecrit "
+            snprintf(msg, te, "ligne %ld : un projet s'ecrit "
                      "'id cout votes' ou 'id cout votes quartier', "
                      "%d valeur(s) trouvee(s)", num_ligne, nb);
             instance_liberer(inst);
@@ -205,28 +205,28 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
         }
         if (colonnes == 0) colonnes = nb;
         if (nb != colonnes) {
-            snprintf(erreur, te, "ligne %ld : %d colonnes alors que les lignes "
+            snprintf(msg, te, "ligne %ld : %d colonnes alors que les lignes "
                      "precedentes en ont %d", num_ligne, nb, colonnes);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
             return -1;
         }
         if (vals[1] < 0) {
-            snprintf(erreur, te, "ligne %ld : cout negatif (%lld)",
+            snprintf(msg, te, "ligne %ld : cout negatif (%lld)",
                      num_ligne, vals[1]);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
             return -1;
         }
         if (vals[2] < 0) {
-            snprintf(erreur, te, "ligne %ld : nombre de votes negatif (%lld)",
+            snprintf(msg, te, "ligne %ld : nombre de votes negatif (%lld)",
                      num_ligne, vals[2]);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
             return -1;
         }
         if (nb == 4 && vals[3] < 0) {
-            snprintf(erreur, te, "ligne %ld : numero de quartier negatif (%lld)",
+            snprintf(msg, te, "ligne %ld : numero de quartier negatif (%lld)",
                      num_ligne, vals[3]);
             instance_liberer(inst);
             if (f != stdin) fclose(f);
@@ -241,10 +241,10 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
     }
 
     /* ---- une ligne de donnees en trop ? ---- */
-    r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, erreur, te);
+    r = ligne_suivante(f, buf, sizeof(buf), &num_ligne, msg, te);
     if (r < 0) { instance_liberer(inst); if (f != stdin) fclose(f); return -1; }
     if (r > 0) {
-        snprintf(erreur, te, "ligne %ld : l'en-tete annonce %d projets mais le "
+        snprintf(msg, te, "ligne %ld : l'en-tete annonce %d projets mais le "
                  "fichier contient au moins une ligne de plus",
                  num_ligne, inst->n);
         instance_liberer(inst);
@@ -261,7 +261,7 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
 
     for (i = 1; i < inst->n; i++) {
         if (inst->projets[i].id == inst->projets[i - 1].id) {
-            snprintf(erreur, te, "l'identifiant %lld apparait deux fois : "
+            snprintf(msg, te, "l'identifiant %lld apparait deux fois : "
                      "un projet ne peut pas etre finance deux fois",
                      inst->projets[i].id);
             instance_liberer(inst);
@@ -274,7 +274,7 @@ int instance_lire(const char *chemin, Instance *inst, char *erreur, size_t te)
         long long *q = (long long *)malloc((size_t)inst->n * sizeof(long long));
         int k = 0, j;
         if (!q) {
-            snprintf(erreur, te, "memoire insuffisante");
+            snprintf(msg, te, "memoire insuffisante");
             instance_liberer(inst);
             return -1;
         }
@@ -398,12 +398,12 @@ int solution_mieux(const Solution *a, const Solution *b, int n)
  *  Auto-verification demandee par le sujet.
  * ------------------------------------------------------------------------*/
 int solution_verifier(const Instance *inst, const Solution *sol,
-                      char *erreur, size_t te)
+                      char *msg, size_t te)
 {
     long long v = 0, c = 0;
     int i, nb = 0;
 
-    erreur[0] = '\0';
+    msg[0] = '\0';
     for (i = 0; i < inst->n; i++) {
         if (sol->pris[i]) {
             v += inst->projets[i].votes;
@@ -412,21 +412,21 @@ int solution_verifier(const Instance *inst, const Solution *sol,
         }
     }
     if (c > inst->enveloppe) {
-        snprintf(erreur, te, "le cout total %lld depasse l'enveloppe %lld",
+        snprintf(msg, te, "le cout total %lld depasse l'enveloppe %lld",
                  c, inst->enveloppe);
         return -1;
     }
     if (v != sol->votes) {
-        snprintf(erreur, te, "total de votes annonce %lld, recalcule %lld",
+        snprintf(msg, te, "total de votes annonce %lld, recalcule %lld",
                  sol->votes, v);
         return -1;
     }
     if (c != sol->cout) {
-        snprintf(erreur, te, "cout annonce %lld, recalcule %lld", sol->cout, c);
+        snprintf(msg, te, "cout annonce %lld, recalcule %lld", sol->cout, c);
         return -1;
     }
     if (nb != sol->nb_pris) {
-        snprintf(erreur, te, "nombre de projets annonce %d, recalcule %d",
+        snprintf(msg, te, "nombre de projets annonce %d, recalcule %d",
                  sol->nb_pris, nb);
         return -1;
     }
@@ -438,7 +438,7 @@ int solution_verifier(const Instance *inst, const Solution *sol,
             if (sol->pris[i]) vu[inst->projets[i].q_idx] = 1;
         for (q = 0; q < inst->nb_quartiers; q++) {
             if (!vu[q]) {
-                snprintf(erreur, te, "le quartier d'indice %d n'a aucun projet "
+                snprintf(msg, te, "le quartier d'indice %d n'a aucun projet "
                          "finance alors que la contrainte est active", q);
                 free(vu);
                 return -1;

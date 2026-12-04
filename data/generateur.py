@@ -68,7 +68,8 @@ def main(argv):
     for a in argv[1:]:
         for cle, nom in (("--n", "n"), ("--graine", "graine"),
                          ("--quartiers", "quartiers"),
-                         ("--cout-min", "cout_min"), ("--cout-max", "cout_max"),
+                         ("--cout-min", "cout_min"),
+                         ("--cout-max", "cout_max"),
                          ("--votes-min", "votes_min"),
                          ("--votes-max", "votes_max")):
             v = _vaut(a, cle)

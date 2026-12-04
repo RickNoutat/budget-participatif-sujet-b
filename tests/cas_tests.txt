@@ -1,0 +1,81 @@
+# ============================================================================
+#  Liste des cas de test - Sujet B, allocation de budget participatif
+#
+#  Chaque ligne est passee telle quelle aux deux programmes par
+#  scripts/comparer.py, qui verifie que la SORTIE STANDARD et le CODE DE
+#  RETOUR sont identiques en C et en Python :
+#
+#      python3 scripts/comparer.py \
+#          --cmd1 "c/budget" \
+#          --cmd2 "python3 python/budget.py" \
+#          --cas tests/cas_tests.txt
+#
+#  Format d'une ligne : <algorithme> <fichier> [options]
+#  Les lignes vides et celles qui commencent par # sont ignorees.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+#  1. Cas normaux (le sujet en demande au moins trois).
+#     Les deux exemples corriges du sujet, puis les trois communes.
+# ---------------------------------------------------------------------------
+glouton       tests/00_exemple_sujet.txt
+exhaustif     tests/00_exemple_sujet.txt
+pd            tests/00_exemple_sujet.txt
+pd-eco        tests/00_exemple_sujet.txt
+backtracking  tests/00_exemple_sujet.txt
+tous          tests/13_exemple_fiche_b1.txt
+tous          data/donnees/exhaustif_10.txt
+tous          data/donnees/exhaustif_15.txt
+exhaustif     data/donnees/exhaustif_20.txt
+backtracking  data/donnees/exhaustif_25.txt
+glouton       data/donnees/petite_commune.txt
+glouton       data/donnees/ville_moyenne.txt
+glouton       data/donnees/metropole.txt
+pd            data/donnees/petite_commune.txt --arrondi=1000
+pd-eco        data/donnees/petite_commune.txt --arrondi=1000
+backtracking  data/donnees/petite_commune.txt
+
+# ---------------------------------------------------------------------------
+#  2. Les sept cas limites imposes par le sujet, un fichier par cas.
+# ---------------------------------------------------------------------------
+# (a) aucun projet
+tous          tests/01_aucun_projet.txt
+# (b) enveloppe egale a zero
+tous          tests/02_enveloppe_zero.txt
+# (c) tous les projets rentrent dans l'enveloppe
+tous          tests/03_tout_rentre.txt
+# (d) un projet coute plus cher que l'enveloppe entiere
+tous          tests/04_projet_trop_cher.txt
+# (e) plusieurs combinaisons a votes egaux : eprouve la regle de departage
+tous          tests/05_votes_ex_aequo.txt
+# (f) cout negatif, puis nombre de votes negatif : entrees invalides
+pd            tests/06_cout_negatif.txt
+pd            tests/07_votes_negatifs.txt
+# (g) le nombre de lignes ne correspond pas a celui annonce : invalide
+pd            tests/08_lignes_manquantes.txt
+pd            tests/09_lignes_en_trop.txt
+
+# ---------------------------------------------------------------------------
+#  3. Entrees invalides supplementaires (le sujet en demande au moins trois,
+#     les lignes ci-dessus en fournissent deja quatre).
+# ---------------------------------------------------------------------------
+pd            tests/10_jeton_non_entier.txt
+pd            tests/11_identifiant_double.txt
+pd            tests/12_colonnes_incoherentes.txt
+pd            tests/17_borne_64_bits.txt
+# fichier absent, puis algorithme inconnu : les deux doivent donner
+# "ERREUR ..." sur la sortie d'erreur et le code 1
+glouton       tests/fichier_qui_n_existe_pas.txt
+inconnu       tests/00_exemple_sujet.txt
+
+# ---------------------------------------------------------------------------
+#  4. Cas particuliers que nous avons ajoutes a la lecture du sujet.
+# ---------------------------------------------------------------------------
+# couts nuls : la regle de departage doit rester un ordre total
+tous          tests/16_cout_nul.txt
+# valeurs proches de la borne 64 bits
+pd            tests/15_grands_nombres.txt
+# BONUS : au moins un projet finance par quartier
+glouton       tests/14_quartiers.txt --quartiers
+exhaustif     tests/14_quartiers.txt --quartiers
+pd            tests/14_quartiers.txt --quartiers

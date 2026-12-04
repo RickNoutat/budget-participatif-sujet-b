@@ -52,8 +52,8 @@ def algo_pd(inst, sol, memoire_max):
     if besoin > memoire_max:
         sol.complet = False
         sol.message = ("refus : le tableau fait %d x %d cases, soit %.1f Mo "
-                       "(limite %.1f Mo ; essayez --algo=pd-eco ou "
-                       "--arrondi=1000)"
+                       "(limite %.1f Mo ; essayez l'algorithme pd-eco "
+                       "ou l'option --arrondi=1000)"
                        % (n + 1, M + 1, besoin / 1048576.0,
                           memoire_max / 1048576.0))
         return -1

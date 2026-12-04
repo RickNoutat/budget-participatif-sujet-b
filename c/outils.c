@@ -1,20 +1,12 @@
 /* ============================================================================
- *  outils.c : chronometre, mesure memoire, tri par rapport votes/cout.
+ *  outils.c : mesure memoire du processus, tri par rapport votes/cout.
+ *  (le chronometre est celui du kit : chrono_ms, dans commun.c)
  * ==========================================================================*/
 #include "projet.h"
 
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <sys/resource.h>
-
-/* Horloge monotone, en millisecondes. */
-double chrono_ms(void)
-{
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1.0e6;
-}
 
 /* Pic de memoire resident du processus, en octets.
  * macOS compte en octets, Linux en kilo-octets.                           */

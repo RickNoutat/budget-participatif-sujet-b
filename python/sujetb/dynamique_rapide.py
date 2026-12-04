@@ -29,7 +29,7 @@ Deux idees
    est plus rapide que pd-eco mais occupe 8 fois plus de memoire de trace.
 
 Disponible uniquement dans l'implementation Python, sous le nom
---algo=pd-vectorise. Elle n'entre pas dans --algo=tous, pour que `tous`
+l'algorithme pd-vectorise. Il n'entre pas dans "tous", pour que `tous`
 designe la meme liste d'algorithmes dans les deux langages.
 """
 
@@ -54,14 +54,15 @@ def algo_pd_vectorise(inst, sol, memoire_max):
     if sum(votes) * K > MAX_I64:
         sol.complet = False
         sol.message = ("refus : les totaux ne tiennent plus dans la clef "
-                       "64 bits de cette variante (utilisez --algo=pd-eco)")
+                       "64 bits de cette variante (utilisez "
+                       "l'algorithme pd-eco)")
         return -1
 
     besoin = 2 * largeur * 8 + n * largeur
     if besoin > memoire_max:
         sol.complet = False
         sol.message = ("refus : il faudrait %.1f Mo (limite %.1f Mo ; "
-                       "essayez --algo=pd-eco ou --arrondi=1000)"
+                       "essayez l'algorithme pd-eco ou --arrondi=1000)"
                        % (besoin / 1048576.0, memoire_max / 1048576.0))
         return -1
 

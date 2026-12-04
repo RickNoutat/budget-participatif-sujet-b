@@ -1,7 +1,10 @@
 """
-outils.py : chronometre, mesure memoire, tri par rapport votes/cout.
+outils.py : chronometre, affichage du temps, arret sur erreur, mesure
+memoire, tri par rapport votes/cout.
 
-Equivalent de src/outils.c.
+Equivalent de c/outils.c, plus les trois utilitaires que le kit fournit en C
+dans c/commun.c (chrono_ms, afficher_temps, erreur) et qu'il faut reecrire
+ici pour que les deux langages se comportent exactement pareil.
 """
 
 import functools
@@ -13,6 +16,31 @@ import time
 def chrono_ms():
     """Horloge monotone, en millisecondes (equivalent de clock_gettime)."""
     return time.perf_counter() * 1000.0
+
+
+def afficher_temps(cle, duree_ms):
+    """Ecrit une duree sur la sortie d'erreur, au format attendu par
+    scripts/mesurer.py. Equivalent de afficher_temps() dans commun.c."""
+    sys.stderr.write("%s %.3f\n" % (cle, duree_ms))
+
+
+class Arret(Exception):
+    """Levee par erreur(). budget.py la rattrape et sort avec le code 1.
+
+    En C, erreur() appelle exit(1) directement. Ici le calcul tourne dans un
+    fil d'execution (voir budget.py), et sys.exit() n'y arreterait que le fil
+    sans fixer le code de retour du processus : on remonte donc par une
+    exception, qui donne le meme resultat observable."""
+
+
+def erreur(format_, *arguments):
+    """Affiche "ERREUR <message>" sur la sortie d'erreur et arrete le
+    programme avec le code 1. Equivalent de erreur() dans commun.c."""
+    message = format_ % arguments if arguments else format_
+    sys.stdout.flush()
+    sys.stderr.write("ERREUR %s\n" % message)
+    sys.stderr.flush()
+    raise Arret(message)
 
 
 def memoire_pic_octets():
